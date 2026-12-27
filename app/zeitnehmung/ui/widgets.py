@@ -124,14 +124,14 @@ class StatCell(QWidget):
 class RunList(QWidget):
     """Run history in two columns, newest first, read left to right.
 
-    Scrolls by whole rows (mouse wheel), so no row is ever cut off. Click selects
-    a run, a second click on the same run deselects it.
+    Scrolls by whole rows (mouse wheel), so no row is ever cut off. A click selects
+    a run; there is no deselect (the session keeps one run selected).
     """
 
     ROW_H = 34
     COLS = 2
     SCROLL_W = 8
-    selected = pyqtSignal(object)  # run_id or None
+    selected = pyqtSignal(int)  # run_id
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -181,7 +181,7 @@ class RunList(QWidget):
         index = (self._offset + row) * self.COLS + col
         if index < len(self._runs):
             run_id = self._runs[index].run_id
-            self.selected.emit(None if run_id == self._selected else run_id)
+            self.selected.emit(run_id)
 
     def paintEvent(self, _event):
         p = QPainter(self)

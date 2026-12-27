@@ -177,7 +177,7 @@ class MainWindow(QWidget):
     start_clicked = pyqtSignal()
     stop_clicked = pyqtSignal()
     toggle_key = pyqtSignal()          # space bar: same as the buzzer
-    run_selected = pyqtSignal(object)
+    run_selected = pyqtSignal(int)
     penalty_clicked = pyqtSignal(int)
     delete_clicked = pyqtSignal(int)   # emitted after the user confirmed
     threshold_changed = pyqtSignal(int)

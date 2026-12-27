@@ -104,9 +104,52 @@ def test_penalty_and_delete_are_persisted(tmp_path):
     assert session.screen_state(0).best_ms == 38_000
     session.select_run(1)
     session.delete(1)
-    assert session.selected_run is None
+    assert session.selected_run == 2     # newest remaining run
     p = load_practice(session.store.path)
     assert [(r.run_id, r.penalty) for r in p.runs] == [(2, True)]
+
+
+def test_last_run_is_selected_automatically(tmp_path):
+    session, _ = make(tmp_path)
+    session.set_start_sound(False)
+    assert session.selected_run is None
+    full_run(session, 0, 38)
+    assert session.selected_run == 1
+    session.select_run(1)
+    full_run(session, 100 * S, 39)
+    assert session.selected_run == 2
+    session.toggle_penalty(session.selected_run)   # one click right after the run
+    assert session.practice.get(2).penalty
+
+
+def test_selection_stays_on_cancel_and_discard(tmp_path):
+    session, _ = make(tmp_path)
+    session.set_start_sound(False)
+    full_run(session, 0, 38)
+    full_run(session, 100 * S, 39)
+    session.select_run(1)
+    session.toggle(200 * S)
+    session.toggle(201 * S)              # discarded, under 10 s
+    session.set_start_sound(True)
+    session.toggle(300 * S)
+    session.toggle(301 * S)              # cancelled during start command
+    assert session.selected_run == 1
+
+
+def test_unknown_run_does_not_clear_selection(tmp_path):
+    session, _ = make(tmp_path)
+    session.set_start_sound(False)
+    full_run(session, 0, 38)
+    session.select_run(99)
+    assert session.selected_run == 1
+
+
+def test_deleting_last_remaining_run_clears_selection(tmp_path):
+    session, _ = make(tmp_path)
+    session.set_start_sound(False)
+    full_run(session, 0, 38)
+    session.delete(1)
+    assert session.selected_run is None
 
 
 def test_deleting_shown_run_clears_result(tmp_path):

@@ -112,6 +112,7 @@ class Session:
                                 self.practice.mean_ms())
         self.last_is_best = best_before is None or duration_ms < best_before
         self.shown_run = run_id
+        self.selected_run = run_id   # penalties are almost always entered right after the run
         self.sound.play_feedback(self.last_rating)
 
     def _persist(self, ev: Event) -> None:
@@ -125,8 +126,10 @@ class Session:
 
     # --- list and settings --------------------------------------------------
 
-    def select_run(self, run_id: Optional[int]) -> None:
-        self.selected_run = run_id if run_id is None or self.practice.get(run_id) else None
+    def select_run(self, run_id: int) -> None:
+        """One run is always selected while there are runs; unknown ids are ignored."""
+        if self.practice.get(run_id) is not None:
+            self.selected_run = run_id
 
     def toggle_penalty(self, run_id: int) -> None:
         run = self.practice.get(run_id)
@@ -143,7 +146,7 @@ class Session:
         self.practice.apply(ev)
         self._persist(ev)
         if self.selected_run == run_id:
-            self.selected_run = None
+            self.selected_run = self.practice.runs[-1].run_id if self.practice.runs else None
         if self.shown_run == run_id:
             self.shown_run = None
             self.last_rating = None
