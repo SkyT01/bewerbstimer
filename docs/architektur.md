@@ -81,7 +81,7 @@ Drucks bis 187 ms). Mit 500 ms werden zwei der zehn Drücke dieses Tests mit
 dem vorigen zusammengefasst (Abstand nur 331 bzw. 453 ms HIGH), mit 250 ms
 alle zehn erkannt. Für die Zeitmessung unerheblich (zwei Buzzer-Drücke
 innerhalb 0,5 s kommen im Lauf nicht vor). Endwert nach Test mit den
-Pilztastern (O3). Die Testdaten liegen in `tests/data/`.
+Buzzern (O3). Die Testdaten liegen in `tests/data/`.
 
 ## 3. Zeitmessung
 

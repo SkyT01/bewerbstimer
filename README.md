@@ -14,7 +14,7 @@ Raspbian Jessie, 2015–2020).
 | ![Koffer offen im Betrieb](docs/img/koffer_offen.jpg) | ![Kofferinneres](docs/img/koffer_innen.jpg) |
 | Im Betrieb: Bildschirm im Deckel, Zeitnehmung bereit | Unterteil: Maus, Lautsprecher, Raspberry Pi, Powerbank |
 | ![Koffer geschlossen](docs/img/koffer_aussen.jpg) | ![Buzzer-Buchsen](docs/img/koffer_buchsen.jpg) |
-| Koffer geschlossen | Seitenplatte mit zwei Buchsen für die Pilztaster |
+| Koffer geschlossen | Seitenplatte mit zwei Buchsen für die Buzzer |
 
 ### Aufbau
 
@@ -22,7 +22,7 @@ Raspbian Jessie, 2015–2020).
 
 Die Powerbank versorgt den Raspberry Pi, der Pi versorgt Bildschirm, Maus und
 WLAN-Stick. Der Lautsprecher hängt analog am Klinkenausgang (kein Bluetooth,
-damit der Startbefehl ohne Verzögerung kommt). Die Pilztaster werden an einer
+damit der Startbefehl ohne Verzögerung kommt). Die Buzzer werden an einer
 der beiden Buchsen seitlich angesteckt (parallel, GPIO BCM 24). Details,
 Verdrahtungsplan und Ersatzteile: [Hardware](docs/hardware.md).
 
@@ -31,7 +31,7 @@ Verdrahtungsplan und Ersatzteile: [Hardware](docs/hardware.md).
 | Phase | Inhalt | Status |
 |---|---|---|
 | 0 | Altsystem sichern (SD-Karten-Image) | erledigt (2026-12-26) |
-| 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Pilztaster messen, sobald verfügbar |
+| 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Buzzer messen, sobald verfügbar |
 | 2 | Neue Timer-App (am Mac entwickelt) | erledigt (2026-12-27): läuft am Koffer, Buzzer und Töne OK |
 | 3 | Kiosk-Betrieb am Pi (systemd + cage) | erledigt (2026-12-27): läuft am Koffer, Autostart ca. 55 s; offen nur B11 (Wartungskonsole Strg+Alt+F2) |
 | 4 | Härtung (Read-only-Root, Datenpartition) | erledigt (2026-12-27): Datenpartition `/data`, Read-only-Root mit `deploy/overlay.sh`, Stromausfall-Test bestanden |
@@ -48,7 +48,7 @@ Verdrahtungsplan und Ersatzteile: [Hardware](docs/hardware.md).
   [Test Phase 3](docs/test-koffer-phase3.md)). Stromausfall-Test bestanden.
 - Kein USB-Export (E22); die Zeiten bleiben auf der SD-Karte.
 - Alle Entscheidungen bis E24 und die offenen Punkte stehen in
-  [Entscheidungen](docs/entscheidungen.md). Offen: O3 (Pilztaster messen),
+  [Entscheidungen](docs/entscheidungen.md). Offen: O3 (Buzzer messen),
   O7, O10 (weitere Admins), O11 (Ablage der SD-Images), O14, O17 (WLAN nach
   langer Ruhe), B11.
 - Nächste Schritte: Image der fertigen Karte als Ersatzkarte, Version 2.0.0

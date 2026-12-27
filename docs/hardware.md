@@ -12,7 +12,7 @@ hier nachzutragen.
 | Bildschirm | 7" HDMI, 1024x600, mit USB-Touch (Touch wird nicht genutzt) | `config.txt`, Treiberpaket 2015 |
 | Ton | Pi-Analogausgang (3,5-mm-Klinke) → Lautsprecher im Koffer. ALSA-Gerät `plughw:CARD=Headphones` (card 0), Regler `PCM`, 90 % (−6,6 dB) klar und ausreichend laut (Test 2026-12-27) | `dtparam=audio=on`, `aplay -l` |
 | Lautsprecher | **Anker**-Würfel (vermutlich „Anker A7910“, war im Altsystem per Bluetooth gekoppelt), aktiv, eigener Akku. Ein/Aus: kleiner Taster seitlich. Angeschlossen per Kabel Klinke 3,5 mm (Pi) → Micro-USB (Lautsprecher); die Micro-USB-Buchse dient als Analog-Eingang, Bluetooth wird nicht genutzt. Eingeschaltet nur leichtes Rauschen, Ton nur beim Ausschalten. | Fotos, Angabe Besitzer 2026-12-27 |
-| Start-Buzzer | Pilztaster (Mushroom-Button), Schließer, an Buchse A oder B der Seitenplatte → Pin 18 (BCM 24). Taster selbst derzeit nicht verfügbar. | Code V1.13, Angabe Besitzer |
+| Buzzer | Start-/Stopp-Taster (Schließer), an Buchse A oder B der Seitenplatte → Pin 18 (BCM 24). Taster selbst derzeit nicht verfügbar. | Code V1.13, Angabe Besitzer |
 | Maus | Logitech RX 250 Optical Mouse (USB `046d:c050`) | `lsusb`, 2026-12-27 |
 | WLAN | **Edimax EW-7811Un** (Realtek RTL8188CUS, USB `7392:7811`). Der Pi 2B hat kein eingebautes WLAN. Für Wartung per SSH, im Training nicht nötig. Funktioniert mit Trixie ohne Zusatztreiber. | `lsusb`, 2026-12-27 |
 | Bluetooth | Targus USB-Bluetooth-Stick, **am 2026-12-27 entfernt** (nicht benötigt, E15) | Angabe Besitzer |
@@ -44,7 +44,7 @@ hier nachzutragen.
 | ④ | Maus | USB | Bedienung (Touch ist aus). |
 | ⑤ | WLAN-Stick Edimax | USB | Nur Wartung per SSH. |
 | ⑥ | LAN-Kabel | LAN-Buchse am Pi | Nur Wartung, Alternative zum WLAN. |
-| ⑦ | Seitenplatte | Flachbandkabel von der GPIO-Leiste | Buchse A und B für die Pilztaster, parallel. |
+| ⑦ | Seitenplatte | Flachbandkabel von der GPIO-Leiste | Buchse A und B für die Buzzer, parallel. |
 | ⑧ | Micro-USB-Netzteil | – | Nur zum Laden (Powerbank, Lautsprecher), etwa alle 3–4 Übungen. |
 
 ## 2. GPIO-Belegung
@@ -86,14 +86,14 @@ Software nutzt ausschließlich **BCM-Nummern**.
 ![Verdrahtungsplan Start-Buzzer](img/verdrahtung_buzzer.svg)
 
 - Weg: GPIO Pin 18 (BCM 24) und Masse (einer der GND-Pins) → Flachbandkabel durch den Kofferboden
-  → Seitenplatte → Buchse A und Buchse B (parallel) → Pilztaster.
+  → Seitenplatte → Buchse A und Buchse B (parallel) → Buzzer.
 - Buchse (Ansicht von außen, Kontakte von links 1–2–3): Taster gedrückt =
   **Kontakt 1 und 2 verbunden** (Angabe Besitzer 2026-12-27). Kontakt 3 frei.
   Welcher der beiden Signal und welcher Masse ist, ist **[prüfen]**; für einen
   einfachen Taster ohne Lampe ist es egal.
 - Beide Buchsen wirken gleich: ein Druck auf einen der beiden Taster startet
   bzw. stoppt. Zwei Taster gleichzeitig gedrückt = ein Signal.
-- Stecker für einen neuen Pilztaster: Schließer an Kontakt 1 und 2 des
+- Stecker für einen neuen Buzzer: Schließer an Kontakt 1 und 2 des
   3-poligen Hirschmann-Steckers, Kontakt 3 frei lassen.
 - Nicht gedrückt: Pin liest HIGH (Pull-up). Gedrückt: LOW.
 - Keine externe Spannung anlegen. Die GPIOs vertragen **nur 3,3 V**, 5 V
@@ -106,7 +106,7 @@ Software nutzt ausschließlich **BCM-Nummern**.
   `released`, Kurzschluss erkannt, keine Fehlauslösung in Ruhe. Das Signal
   flatterte während des Kurzschlusses stark (2306 Flanken bei ~15 Drücken,
   Lücken innerhalb eines Drucks bis 187 ms) – erwartbar beim Kurzschließen
-  von Hand. **Test mit den echten Pilztastern steht aus** (O3).
+  von Hand. **Test mit den echten Buzzern steht aus** (O3).
 
 ## 4. Bildschirm
 

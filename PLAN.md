@@ -1,6 +1,6 @@
 # Plan: Zeitnehmungskoffer Neuaufbau (Bewerbsgruppe Rainbach)
 
-Created: 2026-12-26. Status (2026-12-27): Phase 1 done on the real case (mushroom buttons still to be measured); Phase 2 waits for the group's go. The German docs (`README.md`, `docs/`) are authoritative where they differ from this plan.
+Created: 2026-12-26. Status (2026-12-27): Phase 1 done on the real case (buzzers still to be measured); Phase 2 waits for the group's go. The German docs (`README.md`, `docs/`) are authoritative where they differ from this plan.
 Project documentation (German): see `README.md` and `docs/`. Decisions and
 open points are maintained in `docs/entscheidungen.md`.
 

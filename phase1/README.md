@@ -121,7 +121,7 @@ In [docs/hardware.md](../docs/hardware.md) und
 | Display: 1024x600 nativ oder per cmdline? | **cmdline nötig**: Panel meldet weder Hotplug noch EDID. `video=HDMI-A-1:1024x600M@60D` → Bild scharf und vollständig |
 | Audio-Gerät, Lautstärke | `plughw:CARD=Headphones`, Regler `PCM` 90 % (−6,6 dB), klar und deutlich |
 | Audio: größte Verzögerung [ms] | `aplay`-Mehrzeit LFLB 118–124 ms, Staffel 50–56 ms, Schwankung ≤ 6 ms (Obergrenze, Endwert mit App) |
-| Buzzer: Anfangszustand, Prellen | `released`; Verkabelung Kofferport → Pi OK; Test nur per Hand-Kurzschluss (starkes Flattern), **Pilztaster noch messen** |
+| Buzzer: Anfangszustand, Prellen | `released`; Verkabelung Kofferport → Pi OK; Test nur per Hand-Kurzschluss (starkes Flattern), **Buzzer noch messen** |
 | Buzzer: Masse-Pin, Steckertyp | offen |
 | Touch-Controller: Name, Vendor:Product | „BYZHYYZHY By ZH851“, `0eef:0005`, Touchscreen |
 | Maus funktioniert nach Touch-Regel | Touch von libinput ignoriert, Maus (Logitech RX 250) gelistet |

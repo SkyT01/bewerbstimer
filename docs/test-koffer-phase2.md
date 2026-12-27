@@ -49,7 +49,7 @@ Die App erscheint auf dem Koffer-Bildschirm. Prüfen:
 | A4 | Touch | Berührung wirkt **nicht** |
 | A5 | START mit Startton | Startbefehl über Lautsprecher, Fortschrittsbalken, Zeit startet am Ende |
 | A6 | Laufende Zeit | Ziffern laufen flüssig, springen nicht seitlich |
-| A7 | Buzzer (Hand-Kurzschluss bzw. Pilztaster) | startet/stoppt, ein Druck zählt einmal |
+| A7 | Buzzer (Hand-Kurzschluss bzw. echter Buzzer) | startet/stoppt, ein Druck zählt einmal |
 | A8 | Ergebnis | Feedback-Ton, Zeit in der Liste markiert |
 | A9 | FEHLER, LÖSCHEN (mit Rückfrage), Zielzeit, Startbefehl wechseln | wirkt sofort |
 | A10 | Abbruch während Startbefehl | Ton verstummt, „Lauf abgebrochen“ |

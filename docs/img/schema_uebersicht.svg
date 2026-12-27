@@ -85,9 +85,9 @@
 
   <!-- buzzers -->
   <rect rx="8" class="box ext" x="720" y="470" width="200" height="50"/>
-  <text class="t" x="820" y="500" text-anchor="middle">Pilztaster A</text>
+  <text class="t" x="820" y="500" text-anchor="middle">Buzzer A</text>
   <rect rx="8" class="box ext" x="720" y="530" width="200" height="50"/>
-  <text class="t" x="820" y="560" text-anchor="middle">Pilztaster B</text>
+  <text class="t" x="820" y="560" text-anchor="middle">Buzzer B</text>
 
   <!-- connections -->
   <path class="wp" d="M230,270 L348,270"/>

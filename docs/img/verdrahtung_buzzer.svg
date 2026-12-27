@@ -113,7 +113,7 @@
   <circle class="pin" cx="384" cy="440" r="4"/>
   <path class="thin" d="M388,440 L420,424"/>
   <circle class="pin" cx="430" cy="440" r="4"/>
-  <text class="s" x="384" y="418">Pilztaster A</text>
+  <text class="s" x="384" y="418">Buzzer A</text>
   <path class="gnd" d="M434,440 L640,440 L640,580"/>
   <text class="s" x="470" y="432">Buchse A, Kontakt 2</text>
 
@@ -123,7 +123,7 @@
   <circle class="pin" cx="524" cy="560" r="4"/>
   <path class="thin" d="M528,560 L560,544"/>
   <circle class="pin" cx="570" cy="560" r="4"/>
-  <text class="s" x="520" y="538">Pilztaster B</text>
+  <text class="s" x="520" y="538">Buzzer B</text>
   <path class="gnd" d="M574,560 L640,560"/>
   <circle class="dot" cx="640" cy="560" r="4"/>
   <text class="s" x="560" y="582">Kontakt 2</text>
