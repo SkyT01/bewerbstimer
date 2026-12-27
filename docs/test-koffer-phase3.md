@@ -96,7 +96,7 @@ journalctl -b -t zeitnehmung --no-pager -n 40
 | B3 | OK nach Korrektur | Zuerst „Buzzer nicht verfügbar“: lgpio legt Hilfsdateien (`.lgd-nfy*`) im Arbeitsverzeichnis an, `/opt/zeitnehmung` ist für `timer` nicht beschreibbar; gpiozero fiel still auf sysfs zurück (`Errno 22`). Behoben mit `LG_WD=/run/zeitnehmung` und `GPIOZERO_PIN_FACTORY=lgpio` im Dienst |
 | B4 | OK | Lauf mit Buzzer |
 | B5 | OK | `uebung_0001.csv` nach dem ersten gültigen Lauf |
-| B6 | offen | |
+| B6 | OK | Berührung ohne Wirkung, Maus geht (O5 erledigt) |
 | B7 | OK | Neustart von selbst; „Übung 2“, sobald Übung 1 einen Lauf hat (ohne Lauf wieder „Übung 1“, wie vorgesehen) |
 | B8 | OK | |
 | B9 | OK | Kaltstart ohne Eingriff; der Fehlstart aus Phase 2 trat nicht auf |
