@@ -7,6 +7,13 @@ unterscheiden.
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Timer-App Phase 2 (`app/`): Oberfläche 1024×600 (helles, kontrastreiches
+  Design, Schrift Barlow unter OFL in `assets/fonts/`), Zeitenliste in zwei
+  Spalten, Löschen mit Rückfrage; Kernlogik ohne Qt (Entprellung,
+  Zustandsautomat, Bewertung, CSV-Ereignisprotokoll mit fsync, Übungsnummer,
+  Konfiguration mit Standardwerten); Ton über `aplay`; Buzzer über gpiozero.
+- 60 Unit-Tests (`tests/`), Konfigurationsvorlage `deploy/config.toml`.
+- Feedback-Töne `applause.wav`, `bad.wav`, `anton.wav` und Wappen aus V1.13.
 - Projektplan (`PLAN.md`) auf Basis der Analyse des SD-Karten-Backups.
 - Hardwaretest-Skripte Phase 1 (`phase1/`): Display, Audio, Buzzer, Touch.
 - Vollständige Projektdokumentation (`docs/`), Kurzanleitung für den Koffer.

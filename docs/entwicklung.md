@@ -24,7 +24,19 @@ python3 -m venv .venv
 - WAV-Infos ohne Wiedergabe: `python3 phase1/audio_test.py --dry-run <ordner>`
 - Temporäre Dateien in `tmp/` (wird von Git ignoriert).
 
-## 3. Tests **[geplant]**
+### App am Mac starten
+
+```sh
+.venv/bin/python3 app/main.py --config deploy/config.toml --data-dir tmp/data --no-gpio
+```
+
+- Fenster 1024×600 wie am Koffer. **Leertaste** = Buzzer, Maus wie am Koffer.
+- Ton über `afplay` (am Pi: `aplay` mit `audio.device` aus der Konfiguration).
+- Zeiten landen in `tmp/data/uebung_000N.csv`; jeder Start = neue Übung.
+- Bildschirmfotos aller Zustände ohne Logik (Design-Prüfung):
+  `.venv/bin/python3 tools/ui_mockup.py` → `tmp/mockup/`
+
+## 3. Tests
 
 ```sh
 .venv/bin/python3 -m pytest tests

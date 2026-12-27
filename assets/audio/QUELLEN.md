@@ -70,3 +70,13 @@ Ende über −40 dB):
 
 Feedback-Töne (`applause.wav`, `bad.wav`, `anton.wav`) werden nicht
 zugeschnitten, sie beeinflussen die Zeitmessung nicht.
+
+## Feedback-Töne
+
+Unverändert aus `Timer_V1.13/audio` übernommen (2026-12-27), alle 2 ch, 44,1 kHz.
+
+| Datei | Dauer | Verwendung | SHA-256 |
+|---|---|---|---|
+| `applause.wav` | 2,00 s | gut (Zeit < Zielzeit − Band) | `4535d50434ea108a9b10d83f8bb7168197af55af11d22644a4b8d46ff0aec816` |
+| `bad.wav` | 1,57 s | schlecht (Zeit > Zielzeit + Band) | `b547353492978a14d62fa78b83b3da1ae29dad7de865f1e0d469602c5c1b70ef` |
+| `anton.wav` | 1,70 s | im Band und besser als Mittelwert | `a905bd654d2b227dd3d06e077282f7663c08c195db0c918417ca560429c5c18e` |

@@ -112,12 +112,74 @@ class _Header(QWidget):
         QPainter(self).fillRect(self.rect(), QColor(C.INK))
 
 
+class _ConfirmOverlay(QWidget):
+    """Delete confirmation drawn inside the main window (no separate window under cage)."""
+
+    confirmed = pyqtSignal(int)
+
+    def __init__(self, parent: QWidget):
+        super().__init__(parent)
+        self._run_id = 0
+        self.setGeometry(parent.rect())
+        self.hide()
+
+        panel = QWidget(self)
+        panel.setObjectName("confirmPanel")
+        panel.setAttribute(Qt.WA_StyledBackground, True)
+        panel.setStyleSheet(f"QWidget#confirmPanel {{ background: {C.SURFACE}; border-top: 6px solid {C.RED}; }}")
+        panel.setFixedSize(480, 230)
+        panel.move((SCREEN_W - 480) // 2, (SCREEN_H - 230) // 2)
+
+        lay = QVBoxLayout(panel)
+        lay.setContentsMargins(32, 28, 32, 24)
+        lay.setSpacing(6)
+        self.title = QLabel()
+        self.title.setFont(theme.display_font(34, theme.QFont.Bold))
+        lay.addWidget(self.title)
+        self.detail = QLabel()
+        self.detail.setFont(theme.text_font(17, theme.QFont.Medium))
+        self.detail.setStyleSheet(f"color: {C.INK_2};")
+        lay.addWidget(self.detail)
+        lay.addStretch(1)
+
+        buttons = QHBoxLayout()
+        buttons.setSpacing(12)
+        cancel = QPushButton("ABBRECHEN")
+        cancel.clicked.connect(self.hide)
+        delete = QPushButton("LÖSCHEN")
+        delete.setStyleSheet(f"background: {C.RED}; color: {C.ON_DARK}; border: none;")
+        delete.clicked.connect(self._confirm)
+        for b in (cancel, delete):
+            b.setCursor(Qt.PointingHandCursor)
+            b.setMinimumHeight(52)
+            buttons.addWidget(b)
+        lay.addLayout(buttons)
+
+    def ask(self, run_id: int, time_text: str) -> None:
+        self._run_id = run_id
+        self.title.setText(f"LAUF {run_id:02d} LÖSCHEN?")
+        self.detail.setText(f"Die Zeit {time_text} wird aus der Übung entfernt.")
+        self.raise_()
+        self.show()
+
+    def _confirm(self):
+        self.hide()
+        self.confirmed.emit(self._run_id)
+
+    def mousePressEvent(self, event):
+        event.accept()   # clicks outside the panel must not reach the window below
+
+    def paintEvent(self, _event):
+        QPainter(self).fillRect(self.rect(), QColor(17, 17, 17, 150))
+
+
 class MainWindow(QWidget):
     start_clicked = pyqtSignal()
     stop_clicked = pyqtSignal()
+    toggle_key = pyqtSignal()          # space bar: same as the buzzer
     run_selected = pyqtSignal(object)
     penalty_clicked = pyqtSignal(int)
-    delete_clicked = pyqtSignal(int)
+    delete_clicked = pyqtSignal(int)   # emitted after the user confirmed
     threshold_changed = pyqtSignal(int)
     next_sound_clicked = pyqtSignal()
     start_sound_toggled = pyqtSignal(bool)
@@ -138,6 +200,7 @@ class MainWindow(QWidget):
         root.addWidget(self.header)
 
         self.notice = QLabel()
+        self.notice.setWordWrap(True)
         self.notice.setFont(theme.text_font(14, theme.QFont.DemiBold))
         self.notice.setStyleSheet(f"background: {C.AMBER}; color: {C.INK}; padding: 4px 24px;")
         self.notice.hide()
@@ -153,6 +216,13 @@ class MainWindow(QWidget):
 
         root.addWidget(_rule(vertical=False))
         root.addWidget(self._build_footer())
+
+        self.confirm = _ConfirmOverlay(self)
+        self.confirm.confirmed.connect(self.delete_clicked)
+        # Only the window takes keyboard focus: a focused button would also react to space.
+        for w in self.findChildren(QWidget):
+            w.setFocusPolicy(Qt.NoFocus)
+        self.setFocusPolicy(Qt.StrongFocus)
 
     # --- layout -----------------------------------------------------------
 
@@ -243,7 +313,7 @@ class MainWindow(QWidget):
         self.btn_penalty = QPushButton("FEHLER")
         self.btn_penalty.clicked.connect(lambda: self.penalty_clicked.emit(self._state.selected_run))
         self.btn_delete = QPushButton("LÖSCHEN")
-        self.btn_delete.clicked.connect(lambda: self.delete_clicked.emit(self._state.selected_run))
+        self.btn_delete.clicked.connect(self._ask_delete)
         actions.addWidget(self.btn_penalty)
         actions.addWidget(self.btn_delete)
         lay.addLayout(actions)
@@ -319,15 +389,29 @@ class MainWindow(QWidget):
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key_Space and not event.isAutoRepeat():
-            self._on_action()
+            self.toggle_key.emit()
+        elif event.key() == Qt.Key_Escape and self.confirm.isVisible():
+            self.confirm.hide()
         else:
             super().keyPressEvent(event)
 
+    def _ask_delete(self):
+        run = next((r for r in self._state.runs if r.run_id == self._state.selected_run), None)
+        if run is not None:
+            self.confirm.ask(run.run_id, format_time(run.duration_ms))
+
     # --- rendering ----------------------------------------------------------
+
+    def update_clock(self, display_ms: int, progress: float, phase: Phase) -> None:
+        """Per-frame update while a run is active; touches only the time and progress bar."""
+        self.time.set_time(format_time(display_ms), C.INK_3 if phase == Phase.START_SOUND else C.INK)
+        self.progress.set_progress(progress, phase == Phase.START_SOUND)
 
     def render(self, s: ScreenState) -> None:
         self._state = s
         running = s.phase in (Phase.START_SOUND, Phase.RUNNING)
+        if running:
+            self.confirm.hide()
 
         if s.phase == Phase.FINISHED and s.last_rating is not None:
             badge = ("ZEIT",) + _RATING[s.last_rating][1:]

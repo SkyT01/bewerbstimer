@@ -15,7 +15,7 @@ Raspbian Jessie, 2015–2020).
 |---|---|---|
 | 0 | Altsystem sichern (SD-Karten-Image) | erledigt (2026-12-26) |
 | 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Pilztaster messen, sobald verfügbar |
-| 2 | Neue Timer-App (am Mac entwickelt) | geplant |
+| 2 | Neue Timer-App (am Mac entwickelt) | in Arbeit (seit 2026-12-27): Oberfläche, Kernlogik mit Tests, Verdrahtung am Mac lauffähig |
 | 3 | Kiosk-Betrieb am Pi (systemd + cage) | geplant |
 | 4 | Härtung (Read-only-Root, Datenpartition) | geplant |
 | 5 | Praxistest beim Training | geplant |
@@ -31,13 +31,15 @@ Dokumentation mit **[geplant]** markiert.
 - Alle Entscheidungen bis E20 stehen in
   [Entscheidungen](docs/entscheidungen.md); offen sind O3, O4, O7, O8, O10,
   O11, O14.
-- **Phase 2 startet erst nach Freigabe der Gruppe.** Erste Aufgaben dann:
+- **Phase 2 läuft** (Freigabe 2026-12-27). Erledigt: Oberfläche (helles
+  Design für den Einsatz im Freien), Kernlogik mit 60 Tests, App am Mac
+  lauffähig (siehe [Entwicklung](docs/entwicklung.md), „App am Mac starten“).
+  Offen:
   1. Alte Startbefehle zuschneiden (BBL 2018, lakup 2017; Staffellauf 2012
      prüfen) mit `tools/trim_start_sound.py`, siehe
      [QUELLEN](assets/audio/QUELLEN.md); alle auf 44,1 kHz vereinheitlichen (O4).
-  2. Kernlogik (Zustandsautomat, Bewertung, Ereignisprotokoll,
-     Übungsnummer) mit Tests am Mac, siehe [Architektur](docs/architektur.md)
-     und [Entwicklung](docs/entwicklung.md) (Abschnitt 3 Tests, 7 Assets).
+  2. Erster Test der App am Koffer (Buzzer, Ton, Leistung des Pi 2B).
+  3. USB-Export (Phase 3), Architektur- und Bedienungsanleitung nachziehen.
 - Sobald die Pilztaster verfügbar sind: `phase1/buzzer_test.py` damit
   wiederholen (O3).
 
