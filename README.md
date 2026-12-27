@@ -99,8 +99,7 @@ tests/               Unit-Tests (pytest), Testdaten in tests/data/
 ## Übergabe mit dem Koffer
 
 Übergeben wird **nur der Koffer, so wie er ist**, mit dem
-[Übergabe-Faltblatt](docs/uebergabe/uebergabe_a5.html) darin. Es werden keine
-SD-Karten, Images oder sonstigen Backups übergeben.
+[Übergabe-Faltblatt](docs/uebergabe/uebergabe_a5.html) darin.
 
 - Das aktuelle System (Programm, Konfiguration, Installations- und
   Wartungsanleitung) liegt in diesem Repository, ebenso das Archiv des alten
