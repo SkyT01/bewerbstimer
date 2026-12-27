@@ -15,7 +15,7 @@
 | E9 | 2026-12-26 | Wegfall: Gruppen, GEMEINDE-Modus, GoPro, Node-Version | Nicht mehr genutzt |
 | E10 | 2026-12-26 | Zeiten als CSV-Ereignisprotokoll mit fsync, Read-only-Root | Kein Datenverlust, Ausschalten jederzeit sicher |
 | E11 | 2026-12-26 | Keine Übertaktung im neuen System | Stabilität vor Leistung |
-| E12 | 2026-12-26 | ~~Privates~~ GitHub-Repository (öffentlich seit E24), Doku deutsch, Code englisch | Assets von Dritten; Übergabe an die Gruppe |
+| E12 | 2026-12-26 | Privates GitHub-Repository (siehe E24), Doku deutsch, Code englisch | Assets von Dritten; Übergabe an die Gruppe |
 | E13 | 2026-12-26 | Standard-Startbefehle: `4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB` und `…_Start_Aktiv_Staffel_synchron` (in `assets/audio/`) | Neueste Fassungen; LFLB ist tonidentisch mit V1.13-Befehl #1 |
 | E14 | 2026-12-27 | Zeit startet, **sobald der Befehl vollständig gesagt ist**. Umsetzung: Startbefehl-Dateien werden nach dem letzten Wort abgeschnitten (`tools/trim_start_sound.py`), die App startet die Zeit am Dateiende. | Wie im Altsystem (Dateien von Hand zugeschnitten); ein einziger, einfacher Mechanismus |
 | E15 | 2026-12-27 | Targus-Bluetooth-Stick **entfernt**, Bluetooth wird nicht genutzt | Keine Funktion; Bluetooth-Ton wäre für die Zeitnahme zu ungenau; gibt einen USB-Port für die Tastatur frei |
@@ -27,7 +27,7 @@
 | E21 | 2026-12-27 | **Der letzte Lauf ist nach jedem gültigen Lauf automatisch markiert**; solange Läufe vorhanden sind, ist immer genau einer markiert (kein Abwählen). Nach dem Löschen wird der neueste verbleibende Lauf markiert. E17 bleibt unverändert (Bestzeit ohne Fehler-Läufe, Mittelwert mit allen). | Fehler werden fast immer direkt nach dem Lauf eingetragen: ein Klick auf FEHLER genügt. Nachträglich wird praktisch nur eine Fehler-Markierung entfernt. |
 | E22 | 2026-12-27 | **Kein USB-Export** in der App (am 2026-12-27 kurz gebaut und wieder entfernt). Die Zeiten bleiben als CSV auf der SD-Karte; bei Bedarf holt die Technik sie per SSH (`scp`, siehe Wartung). | In 15 Jahren Übungsbetrieb wurden die Zeiten nie exportiert; der Knopf rechtfertigt keinen Platz in der Fußleiste |
 | E23 | 2026-12-27 | **Kiosk-Betrieb**: eigener Benutzer `timer` (normaler Benutzer ohne Login-Shell und Passwort), App in `/opt/zeitnehmung`, Daten in `/data/zeitnehmung`, Dienst `zeitnehmung.service` mit `Restart=always`. | App-Dateien für den Kiosk-Benutzer nur lesbar; Neustart nach Absturz ohne Eingriff |
-| E24 | 2026-12-27 | **Repository öffentlich** unter `github.com/SkyT01/bewerbstimer`, **mit** Startbefehlen und Wappen. Rechte bleiben bei den Urhebern; Entfernen auf Wunsch eines Rechteinhabers. Der Pi holt den Code mit `git clone` über HTTPS (kein Schlüssel nötig). | Entscheidung der Gruppe; einfache Übergabe und Installation ohne Zugangsdaten |
+| E24 | 2026-12-27 | **Repository `github.com/SkyT01/bewerbstimer`, privat**, mit Startbefehlen und Wappen. Am 2026-12-27 kurz öffentlich, danach auf privat gestellt. Der Pi liest mit einem Deploy-Key (SSH, nur Lesen, nur dieses Repository). Code und Doku stehen unter MIT-Lizenz (`LICENSE`), die Assets nicht. Commits mit `stefanroebl@gmail.com`. | Assets von Dritten dürfen nicht öffentlich weitergegeben werden (siehe Rechte im README); Deploy-Key hängt nicht am persönlichen Konto |
 
 ## Offene Punkte
 

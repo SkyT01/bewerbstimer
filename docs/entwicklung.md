@@ -84,25 +84,54 @@ auf dem Pi immer einem Commit entspricht.
 
 ## 5. GitHub-Repository
 
-Öffentlich unter <https://github.com/SkyT01/bewerbstimer> (E24). Lizenz:
-MIT für Code und Doku, nicht für die Assets (siehe [LICENSE](../LICENSE)).
+Privat unter <https://github.com/SkyT01/bewerbstimer> (E24). Lizenz: MIT für
+Code und Doku, nicht für die Assets (siehe [LICENSE](../LICENSE)).
 
-Erstmaliges Hochladen vom Mac (Repository auf GitHub leer angelegt, ohne
-README/Lizenz):
+Vom Mac: `git push` nach jedem Commit, der auf den Koffer soll. Anmeldung über
+die GitHub-CLI (`gh auth login`, HTTPS, „Authenticate Git“ = ja); ein
+Passwort nimmt GitHub für Git nicht an.
+
+### Zugang für den Pi (Deploy-Key, nur Lesen)
+
+Einmal pro SD-Karte, am Pi als Benutzer `bwg`:
 
 ```sh
-git remote add origin https://github.com/SkyT01/bewerbstimer.git
-git push -u origin main
+ssh-keygen -t ed25519 -N "" -C "bwgtime deploy key" -f ~/.ssh/bewerbstimer
+cat ~/.ssh/bewerbstimer.pub
 ```
 
-Danach `git push` nach jedem Commit, der auf den Koffer soll. Der Pi holt den
-Code ohne Zugangsdaten: `git clone https://github.com/SkyT01/bewerbstimer.git`.
+Den ausgegebenen Schlüssel (eine Zeile, beginnt mit `ssh-ed25519`) auf GitHub
+eintragen: Repository → Settings → Deploy keys → Add deploy key, Titel
+`bwgtime`, **„Allow write access“ nicht anhaken**.
 
-Hinweise:
+Dann am Pi `~/.ssh/config` anlegen:
+
+```
+Host github-bewerbstimer
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/bewerbstimer
+    IdentitiesOnly yes
+```
+
+und klonen:
+
+```sh
+git clone git@github-bewerbstimer:SkyT01/bewerbstimer.git ~/zeitnehmung
+```
+
+Beim ersten Mal fragt SSH nach dem Fingerabdruck von github.com; mit den
+offiziellen Werten vergleichen (GitHub-Doku „GitHub's SSH key fingerprints“),
+dann `yes`. Updates danach: `cd ~/zeitnehmung`, `git pull`,
+`sudo ./deploy/install.sh`.
+
+Neue SD-Karte oder Schlüssel verloren: alten Deploy-Key auf GitHub löschen,
+neuen erzeugen.
+
+### Hinweise
 
 - Commits laufen mit `stefanroebl@gmail.com` (lokal gesetzt mit
-  `git config user.email`). Wer mitarbeitet, prüft vor dem ersten Commit seine
-  eigene Adresse; sie ist öffentlich sichtbar.
+  `git config user.email`).
 - Für die Übergabe weitere Admins im Repository eintragen (O10).
 - Assets (WAV ca. 30 MB, PNG ca. 3 MB) werden normal eingecheckt; Git LFS ist
   nicht nötig. SD-Images, Zugangsdaten und WLAN-Passwörter **nie** einchecken.

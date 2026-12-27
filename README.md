@@ -87,7 +87,7 @@ tests/               Unit-Tests (pytest), Testdaten in tests/data/
 Bei Übergabe an eine neue verantwortliche Person:
 
 1. Kurzanleitung ausgedruckt (laminiert) im Koffer.
-2. Admin-Zugang zum GitHub-Repository (öffentlich, E24) übertragen oder ergänzt.
+2. Admin-Zugang zum GitHub-Repository (privat, E24) übertragen oder ergänzt.
 3. Ersatz-SD-Karte mit aktuellem Image im Koffer, beschriftet mit Datum und
    Version (siehe [Wartung](docs/wartung.md#sd-karte-sichern-und-wiederherstellen)).
 4. Alte SD-Karte (Altsystem V1.13) beschriftet aufbewahrt, nicht überschreiben.
@@ -96,14 +96,12 @@ Bei Übergabe an eine neue verantwortliche Person:
 
 ## Rechte
 
-Öffentliches Repository der Bewerbsgruppe Rainbach
-(<https://github.com/SkyT01/bewerbstimer>), Entscheidung der Gruppe vom
-2026-12-27 (E24). Die Angriffsbefehl-Aufnahmen und Wappen in `assets/audio/`
-und `assets/img/` stammen von Dritten; die Rechte bleiben bei den jeweiligen
-Urhebern (Herkunft in [QUELLEN](assets/audio/QUELLEN.md)). Sie liegen hier nur
-für den Betrieb der Zeitnehmung. Wer Rechte an einer Datei hat und sie nicht
-veröffentlicht sehen möchte: bitte über GitHub melden, die Datei wird dann
-entfernt. Schrift Barlow: SIL Open Font License (`assets/fonts/OFL.txt`).
+Privates Repository der Bewerbsgruppe Rainbach
+(<https://github.com/SkyT01/bewerbstimer>, E24). Die Angriffsbefehl-Aufnahmen
+und Wappen in `assets/audio/` und `assets/img/` stammen von Dritten; die Rechte
+bleiben bei den jeweiligen Urhebern (Herkunft in
+[QUELLEN](assets/audio/QUELLEN.md)). Sie dürfen nicht öffentlich weitergegeben
+werden. Schrift Barlow: SIL Open Font License (`assets/fonts/OFL.txt`).
 
 Code und Dokumentation: MIT-Lizenz, siehe [LICENSE](LICENSE). Die Lizenz gilt
 nicht für `assets/audio/`, `assets/img/` und `assets/fonts/`.
