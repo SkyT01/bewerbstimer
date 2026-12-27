@@ -29,12 +29,11 @@ shasum -a 256 -c zeitnehmung_JJJJ-MM-TT.img.sha256
 
 ### Vorhandene Backups
 
-| Datei | Inhalt | SHA-256 |
-|---|---|---|
-| `raspi_backup_2026-12-26.img` (7,9 GB) | Altsystem V1.13, Raspbian 8 | `aaeeab5857166dc6c7e871ea59d55ce9d505b8377c89a9794cf47643fe22201f` |
+Images des neuen Systems: OneDrive der Feuerwehr Rainbach (O11).
 
-Ablageort: OneDrive der Feuerwehr Rainbach (O11). Das Programm des
-Altsystems liegt zusätzlich im Repository unter [`legacy/`](../legacy/README.md).
+Das Image des Altsystems (2026-12-26) wird **nicht** aufbewahrt. Alle
+Java-Versionen, die Paketliste und die Konfiguration des Altsystems liegen
+im Repository unter [`legacy/`](../legacy/README.md).
 
 ## Zeiten sichern
 
@@ -132,9 +131,10 @@ systemctl status zeitnehmung
 | Nur blinkender Cursor | Dienst läuft nicht | `systemctl status zeitnehmung`, `journalctl -b -u zeitnehmung` |
 | Konsole nötig, App läuft | – | USB-Tastatur, Strg+Alt+F2 (zurück: Strg+Alt+F1) oder SSH |
 
-## Notfall: Altsystem verwenden
+## Altsystem
 
-Die alte SD-Karte (V1.13) ist unverändert aufbewahrt. Karte tauschen, Pi
-starten. Der Autostart öffnet die alte Node-Version in Firefox; Firefox und
-Terminal schließen, dann am Desktop `start_JAVA.sh` doppelklicken. Details in
-[altsystem.md](altsystem.md).
+Es gibt keine lauffähige Karte und kein Image des Altsystems mehr. Programm
+und Systembeschreibung liegen in [`legacy/`](../legacy/README.md); ein
+Nachbau ist in [legacy/system/README.md](../legacy/system/README.md)
+skizziert (ungetestet). Bei Problemen mit dem neuen System: SD-Karte nach
+[Installation](installation.md) neu aufsetzen.

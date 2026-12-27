@@ -68,7 +68,7 @@ Verdrahtungsplan und Ersatzteile: [Hardware](docs/hardware.md).
 | [Entwicklung](docs/entwicklung.md) | Entwicklung | Arbeiten am Mac, Tests, Git/GitHub, Releases |
 | [Entscheidungen & offene Punkte](docs/entscheidungen.md) | alle | Was wurde entschieden, was ist noch zu klären |
 | [Altsystem V1.13](docs/altsystem.md) | Technik | Dokumentation des alten Java-Systems |
-| [Archiv Altsystem](legacy/README.md) | Technik | Programm V1.13 (Java) wie auf der alten SD-Karte |
+| [Archiv Altsystem](legacy/README.md) | Technik | Alle Java-Versionen V1.1–V1.13, [Pakete und Konfiguration](legacy/system/README.md) |
 | [Hardwaretest Phase 1](phase1/README.md) | Technik | Ablauf und Skripte für den ersten Test am Koffer |
 | [Test am Koffer Phase 2](docs/test-koffer-phase2.md) | Technik | App am Koffer testen, Ergebnisse (CPU, Temperatur) |
 | [Test am Koffer Phase 3](docs/test-koffer-phase3.md) | Technik | Installation, Autostart, Absturz-Neustart |
@@ -85,7 +85,7 @@ docs/                Dokumentation (deutsch)
 docs/img/            Fotos vom Koffer, Schema, Verdrahtungsplan
 docs/uebergabe/      Übergabe-Faltblatt (HTML zum Drucken)
 phase1/              Hardwaretest-Skripte (Display, Audio, Buzzer, Touch)
-legacy/              Archiv des Altsystems V1.13 (Java-Quellen, Töne, Bilder, Startskript)
+legacy/              Archiv des Altsystems: alle Java-Versionen, Paketliste, Konfiguration
 app/                 Timer-App (Python, PyQt5), Einstieg app/main.py
 assets/audio/        Startbefehle (zugeschnitten) und Feedback-Töne, Herkunft in QUELLEN.md
 assets/audio/original/  Unveränderte Originale der Startbefehle
@@ -104,7 +104,8 @@ SD-Karten, Images oder sonstigen Backups übergeben.
 
 - Das aktuelle System (Programm, Konfiguration, Installations- und
   Wartungsanleitung) liegt in diesem Repository, ebenso das Archiv des alten
-  Java-Systems ([legacy/](legacy/README.md)). Damit lässt sich eine SD-Karte
+  Java-Systems mit allen Versionen, Paketliste und Konfiguration
+  ([legacy/](legacy/README.md)). Damit lässt sich eine SD-Karte
   jederzeit neu aufsetzen ([Installation](docs/installation.md)).
 - Zugang zum Repository (privat, E24): beim Kontakt anfragen; weitere Admins
   der Gruppe ergänzen (O10).

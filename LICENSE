@@ -29,6 +29,6 @@ repository. It does NOT cover:
   coats of arms): third-party material, rights remain with the respective
   authors (see assets/audio/QUELLEN.md and README.md, section "Rechte").
 - assets/fonts/ (Barlow): SIL Open Font License 1.1, see assets/fonts/OFL.txt.
-- legacy/ (old Java system V1.13, 2016-2020): archived as found on the old
+- legacy/ (old Java system V1.1-V1.13, 2016-2026): archived as found on the old
   SD card, not covered by this licence; it contains the same kind of
   third-party audio and images as assets/.

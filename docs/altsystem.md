@@ -1,8 +1,9 @@
 # Altsystem V1.13 (Referenz)
 
-Dokumentation des bis 2020 genutzten Systems, rekonstruiert aus dem
+Dokumentation des bis 2026 genutzten Systems, rekonstruiert aus dem
 SD-Karten-Backup vom 2026-12-26. Dient als Referenz für das Verhalten der
-neuen App und als Notfall-Rückfallebene.
+neuen App. Programm, Pakete und Konfiguration sind in
+[`legacy/`](../legacy/README.md) archiviert.
 
 Kennzeichnung: **[Fakt]** = aus Dateien belegt, **[Vermutung]** = abgeleitet,
 nicht bestätigt.
@@ -11,10 +12,11 @@ nicht bestätigt.
 
 | Was | Wo |
 |---|---|
-| Vollständiges Image | `raspi_backup/raspi_backup_2026-12-26.img` (7,9 GB), SHA-256 in `.img.sha256` |
+| Vollständiges Image | wird **nicht** aufbewahrt (Entscheidung 2026-12-27, E25) |
+| Archiv im Repository | [`legacy/`](../legacy/README.md): alle Java-Versionen V1.1–V1.13 und GEMEINDE, Startskripte, [Paketliste und Konfiguration](../legacy/system/README.md) |
 | Entpackte Partitionen | `raspi_backup/extracted/boot`, `raspi_backup/extracted/rootfs` (nicht verändern) |
-| Lauffähige Testkopie für den Mac | `raspi_backup/timer_test/` (`start_mac.sh`, braucht Java 8) |
-| Original-SD-Karte | beschriftet aufbewahren, nicht überschreiben |
+| Lauffähige Testkopie für den Mac | nur lokal beim Entwickler (`raspi_backup/timer_test/`, braucht Java 8), nicht im Repository |
+| Original-SD-Karte | für das neue System neu beschrieben (2026-12-27) |
 
 ## 2. System
 
@@ -49,13 +51,13 @@ nicht bestätigt.
   geschlossen und `start_JAVA.sh` am Desktop per Doppelklick gestartet. Beim
   Hardwaretest bestätigen.
 
-**Notfallbetrieb mit alter Karte:** Pi starten, ggf. Firefox und Terminal
+**Betrieb mit der alten Karte (bis 2026):** Pi starten, ggf. Firefox und Terminal
 schließen, `start_JAVA.sh` am Desktop ausführen.
 
 ## 4. Quellcode V1.13
 
 Ordner `/home/pi/pywork/JAVA/Timer_V1.13` (Java Swing), archiviert im
-Repository unter [`legacy/Timer_V1.13`](../legacy/README.md):
+Repository unter [`legacy/java/Timer_V1.13`](../legacy/README.md):
 
 | Datei | Inhalt |
 |---|---|

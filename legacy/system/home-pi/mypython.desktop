@@ -1,0 +1,4 @@
+[Desktop Entry]
+Name=MyPython
+Exec=start.sh
+Type=application
