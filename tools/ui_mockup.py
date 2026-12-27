@@ -23,6 +23,9 @@ RUNS = [
     RunRow(1, 43870), RunRow(2, 41020), RunRow(3, 39550, penalty=True),
     RunRow(4, 38740), RunRow(5, 40310), RunRow(6, 37920), RunRow(7, 36640),
 ]
+_MANY_MS = [43870, 41020, 39550, 38740, 40310, 37920, 36640, 39980, 41450, 38120,
+            37300, 42010, 38890, 35210, 40070, 39440, 37780, 38650]
+MANY = [RunRow(i + 1, ms, penalty=(i + 1) in (3, 12)) for i, ms in enumerate(_MANY_MS)]
 
 
 def base(**overrides) -> ScreenState:
@@ -46,6 +49,10 @@ STATES = {
         mean_ms=40276, last_rating=Rating.BAD,
     ),
     "7_startton_aus": base(start_sound_on=False, display_ms=36640, last_rating=Rating.GOOD, last_is_best=True),
+    "8_viele_laeufe": base(
+        runs=MANY, display_ms=MANY[-1].duration_ms, last_rating=Rating.BETTER_THAN_MEAN,
+        best_ms=35210, mean_ms=39180, selected_run=12,
+    ),
 }
 
 

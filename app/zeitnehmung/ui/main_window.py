@@ -3,7 +3,7 @@
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QPainter
 from PyQt5.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QPushButton,
-                             QScrollArea, QSizePolicy, QSlider, QVBoxLayout, QWidget)
+                             QSizePolicy, QSlider, QVBoxLayout, QWidget)
 
 from . import theme
 from .theme import C
@@ -219,22 +219,23 @@ class MainWindow(QWidget):
         lay.addWidget(_rule(vertical=False))
 
         head = QHBoxLayout()
-        head.setContentsMargins(20, 10, 96, 6)
-        head.addWidget(Caption("Lauf"))
-        head.addSpacing(18)
-        head.addWidget(Caption("Zeit"))
-        head.addStretch(1)
-        head.addWidget(Caption("± Ziel"))
+        head.setContentsMargins(0, 10, RunList.SCROLL_W, 6)
+        head.setSpacing(0)
+        for _ in range(RunList.COLS):
+            cell = QHBoxLayout()
+            cell.setContentsMargins(16, 0, 0, 0)
+            cell.setSpacing(0)
+            lauf = Caption("Lauf")
+            lauf.setFixedWidth(34)
+            cell.addWidget(lauf)
+            cell.addWidget(Caption("Zeit"))
+            cell.addStretch(1)
+            head.addLayout(cell, 1)
         lay.addLayout(head)
 
         self.list = RunList()
         self.list.selected.connect(self.run_selected)
-        scroll = QScrollArea()
-        scroll.setWidget(self.list)
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.viewport().setStyleSheet("background: transparent;")
-        lay.addWidget(scroll, 1)
+        lay.addWidget(self.list, 1)
 
         actions = QHBoxLayout()
         actions.setContentsMargins(16, 10, 16, 14)

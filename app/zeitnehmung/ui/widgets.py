@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import QAbstractButton, QLabel, QSizePolicy, QVBoxLayout, Q
 
 from . import theme
 from .theme import C
-from .view_model import RunRow, format_delta, format_time
+from .view_model import RunRow, format_time
 
 DIGITS = "0123456789"
 
@@ -122,90 +122,128 @@ class StatCell(QWidget):
 
 
 class RunList(QWidget):
-    """Run history, newest first. Click selects a run, second click deselects."""
+    """Run history in two columns, newest first, read left to right.
 
-    ROW_H = 40
+    Scrolls by whole rows (mouse wheel), so no row is ever cut off. Click selects
+    a run, a second click on the same run deselects it.
+    """
+
+    ROW_H = 34
+    COLS = 2
+    SCROLL_W = 8
     selected = pyqtSignal(object)  # run_id or None
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._rows = []
+        self._runs = []
         self._selected: Optional[int] = None
         self._threshold_ms = 40000
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self._offset = 0  # first visible row
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
     def set_data(self, runs: list, selected: Optional[int], threshold_s: int) -> None:
-        self._rows = list(reversed(runs))
+        grew = len(runs) > len(self._runs)
+        self._runs = list(reversed(runs))
         self._selected = selected
         self._threshold_ms = threshold_s * 1000
-        self.setFixedHeight(max(1, len(self._rows)) * self.ROW_H)
+        if grew:
+            self._offset = 0  # show the newest run
+        self._clamp()
         self.update()
 
-    def sizeHint(self):
-        return QSize(360, max(1, len(self._rows)) * self.ROW_H)
+    def _visible_rows(self) -> int:
+        return max(1, self.height() // self.ROW_H)
+
+    def _total_rows(self) -> int:
+        return (len(self._runs) + self.COLS - 1) // self.COLS
+
+    def _clamp(self) -> None:
+        self._offset = max(0, min(self._offset, self._total_rows() - self._visible_rows()))
+
+    def _col_width(self) -> float:
+        return (self.width() - self.SCROLL_W) / self.COLS
+
+    def resizeEvent(self, event):
+        self._clamp()
+        super().resizeEvent(event)
+
+    def wheelEvent(self, event):
+        steps = -event.angleDelta().y() // 120 or (-1 if event.angleDelta().y() > 0 else 1)
+        self._offset += steps
+        self._clamp()
+        self.update()
 
     def mousePressEvent(self, event):
-        index = int(event.y() // self.ROW_H)
-        if 0 <= index < len(self._rows):
-            run_id = self._rows[index].run_id
+        col = int(event.x() // self._col_width())
+        row = int(event.y() // self.ROW_H)
+        if col >= self.COLS or row >= self._visible_rows():
+            return
+        index = (self._offset + row) * self.COLS + col
+        if index < len(self._runs):
+            run_id = self._runs[index].run_id
             self.selected.emit(None if run_id == self._selected else run_id)
 
     def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.TextAntialiasing)
-        num_font = theme.display_font(18, theme.QFont.Medium)
-        time_font = theme.display_font(26, theme.QFont.Bold)
-        delta_font = theme.display_font(20, theme.QFont.Medium)
-        tag_font = theme.text_font(11, theme.QFont.Bold, spacing=6)
-        w = self.width()
+        w, cw = self.width(), self._col_width()
 
-        if not self._rows:
+        if not self._runs:
             p.setFont(theme.text_font(15, theme.QFont.Medium))
             p.setPen(QColor(C.INK_3))
             p.drawText(QRectF(20, 0, w - 20, self.ROW_H), Qt.AlignVCenter, "Noch kein Lauf in dieser Übung")
             return
 
-        for i, row in enumerate(self._rows):
-            top = i * self.ROW_H
-            rect = QRectF(0, top, w, self.ROW_H)
-            is_sel = row.run_id == self._selected
-            ink = QColor(C.ON_DARK if is_sel else C.INK)
-            ink_soft = QColor(C.ON_DARK_2 if is_sel else C.INK_3)
-            if is_sel:
-                p.fillRect(rect, QColor(C.INK))
+        num_font = theme.display_font(18, theme.QFont.Medium)
+        time_font = theme.display_font(25, theme.QFont.Bold)
+        tag_font = theme.text_font(13, theme.QFont.Bold)
+        num_fm, time_fm = QFontMetricsF(num_font), QFontMetricsF(time_font)
+        baseline = (self.ROW_H + time_fm.capHeight()) / 2
+        rows = self._visible_rows()
 
-            over = row.duration_ms > self._threshold_ms
-            marker = C.BLUE if row.penalty else (C.RED if over else C.GREEN)
-            p.fillRect(QRectF(0, top + 6, 4, self.ROW_H - 12), QColor(marker))
+        for r in range(rows):
+            top = r * self.ROW_H
+            for c in range(self.COLS):
+                index = (self._offset + r) * self.COLS + c
+                if index < len(self._runs):
+                    self._paint_cell(p, self._runs[index], QRectF(c * cw, top, cw, self.ROW_H),
+                                     num_font, num_fm, time_font, time_fm, tag_font, baseline)
+            p.setPen(QPen(QColor(C.RULE), 1))
+            p.drawLine(QPointF(0, top + self.ROW_H - 0.5), QPointF(w - self.SCROLL_W, top + self.ROW_H - 0.5))
 
-            baseline_offset = (self.ROW_H + QFontMetricsF(time_font).capHeight()) / 2
-            p.setFont(num_font)
-            p.setPen(ink_soft)
-            fm = QFontMetricsF(num_font)
-            draw_tabular(p, fm, f"{row.run_id:02d}", 20, top + baseline_offset)
+        p.drawLine(QPointF(cw - 0.5, 0), QPointF(cw - 0.5, rows * self.ROW_H))
 
-            p.setFont(time_font)
-            p.setPen(ink)
-            draw_tabular(p, QFontMetricsF(time_font), format_time(row.duration_ms), 64, top + baseline_offset)
+        total = self._total_rows()
+        if total > rows:
+            track = QRectF(w - 5, 0, 4, rows * self.ROW_H)
+            p.fillRect(track, QColor(C.RULE))
+            thumb_h = track.height() * rows / total
+            thumb_y = track.height() * self._offset / total
+            p.fillRect(QRectF(track.x(), thumb_y, 4, thumb_h), QColor(C.INK_2))
 
-            delta = format_delta(row.duration_ms - self._threshold_ms)
-            p.setFont(delta_font)
-            fm = QFontMetricsF(delta_font)
-            delta_color = ink if is_sel else QColor(C.RED if over else C.GREEN)
-            p.setPen(delta_color)
-            right = w - 96
-            draw_tabular(p, fm, delta, right - tabular_width(fm, delta), top + baseline_offset)
+    def _paint_cell(self, p, run: RunRow, rect: QRectF, num_font, num_fm, time_font, time_fm,
+                    tag_font, baseline) -> None:
+        is_sel = run.run_id == self._selected
+        if is_sel:
+            p.fillRect(rect.adjusted(0, 0, -1, -1), QColor(C.INK))
+        over = run.duration_ms > self._threshold_ms
+        marker = C.BLUE if run.penalty else (C.RED if over else C.GREEN)
+        p.fillRect(QRectF(rect.x(), rect.y() + 6, 4, rect.height() - 12), QColor(marker))
 
-            if row.penalty:
-                tag = QRectF(w - 82, top + 11, 66, self.ROW_H - 22)
-                p.fillRect(tag, QColor(C.BLUE))
-                p.setFont(tag_font)
-                p.setPen(QColor(C.ON_DARK))
-                p.drawText(tag, Qt.AlignCenter, "FEHLER")
+        x, y = rect.x(), rect.y() + baseline
+        p.setFont(num_font)
+        p.setPen(QColor(C.ON_DARK_2 if is_sel else C.INK_3))
+        draw_tabular(p, num_fm, f"{run.run_id:02d}", x + 16, y)
+        p.setFont(time_font)
+        p.setPen(QColor(C.ON_DARK if is_sel else C.INK))
+        draw_tabular(p, time_fm, format_time(run.duration_ms), x + 50, y)
 
-            if not is_sel:
-                p.setPen(QPen(QColor(C.RULE), 1))
-                p.drawLine(QPointF(0, top + self.ROW_H - 0.5), QPointF(w, top + self.ROW_H - 0.5))
+        if run.penalty:
+            tag = QRectF(rect.right() - 32, rect.y() + 7, 20, rect.height() - 14)
+            p.fillRect(tag, QColor(C.BLUE))
+            p.setFont(tag_font)
+            p.setPen(QColor(C.ON_DARK))
+            p.drawText(tag, Qt.AlignCenter, "F")
 
 
 class SoundSelector(QAbstractButton):
