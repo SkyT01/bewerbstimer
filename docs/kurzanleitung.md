@@ -64,4 +64,4 @@ Audiokabel wieder anstecken.
 | Buzzer reagiert nicht | Buzzer-Stecker prüfen; START/STOP am Bildschirm geht immer |
 | App hängt | USB-Stecker an der Powerbank abziehen, 5 s warten, wieder anstecken |
 
-Kontakt Technik: ______________________ Tel.: ______________________
+Kontakt Technik: **Stefan Röbl**, Tel. **0660 4748544**

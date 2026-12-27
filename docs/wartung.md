@@ -58,7 +58,7 @@ Repository geändert (z. B. neuer Startbefehl), legt es sie als
 `config.toml.bak`; eigene Änderungen danach wieder eintragen) oder von Hand
 zusammenführen.
 
-Ab Phase 4 (Read-only-Root) zusätzlich:
+Das System ist schreibgeschützt (Overlay), daher zuerst das Overlay ausschalten:
 
 ```sh
 cd ~/zeitnehmung

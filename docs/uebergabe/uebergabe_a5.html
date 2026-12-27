@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zeitnehmungskoffer – Übergabe (A4 doppelseitig, auf A5 falten)</title>
+<style>
+  @font-face { font-family: "Barlow"; src: url("../../assets/fonts/Barlow-Medium.ttf"); font-weight: 400; }
+  @font-face { font-family: "Barlow"; src: url("../../assets/fonts/Barlow-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "BarlowSC"; src: url("../../assets/fonts/BarlowSemiCondensed-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "BarlowSC"; src: url("../../assets/fonts/BarlowSemiCondensed-SemiBold.ttf"); font-weight: 600; }
+
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Barlow", Helvetica, Arial, sans-serif; font-size: 8.6pt; line-height: 1.32; color: #111;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .sheet { width: 297mm; height: 210mm; display: flex; page-break-after: always; break-after: page; overflow: hidden; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  .page { width: 148.5mm; height: 210mm; padding: 9mm 10mm 8mm 10mm; position: relative; overflow: hidden; }
+  .page.left { border-right: 0.2mm dashed #bbb; }
+
+  h1, h2, h3 { font-family: "BarlowSC", "Barlow", sans-serif; margin: 0; }
+  h1 { font-size: 26pt; font-weight: 700; letter-spacing: 0.3pt; line-height: 1.0; }
+  h2 { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6pt;
+       border-bottom: 0.6mm solid #111; padding-bottom: 0.6mm; margin: 3.6mm 0 1.8mm 0; }
+  h2:first-child { margin-top: 0; }
+  h2 .n { display: inline-block; background: #111; color: #fff; width: 5.2mm; text-align: center; margin-right: 1.6mm; }
+  p { margin: 0 0 1.6mm 0; }
+  ol, ul { margin: 0 0 1.6mm 0; padding-left: 4.6mm; }
+  li { margin-bottom: 0.8mm; }
+  b, strong { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 1.8mm 0; }
+  td, th { text-align: left; vertical-align: top; padding: 0.9mm 1.4mm; border-bottom: 0.2mm solid #ccc; }
+  th { font-family: "BarlowSC", sans-serif; font-weight: 600; background: #eee; }
+  td:first-child { font-weight: 600; width: 30%; }
+  .key { display: inline-block; border: 0.3mm solid #111; border-radius: 0.8mm; padding: 0 1mm; font-family: "BarlowSC", sans-serif; font-weight: 700; font-size: 7.8pt; line-height: 1.25; }
+  .note { background: #fff4c2; border-left: 1.2mm solid #f2b600; padding: 1.4mm 2mm; margin: 1.6mm 0; }
+  .ok { color: #1b7f2a; font-weight: 600; } .bad { color: #c62828; font-weight: 600; } .blue { color: #1565c0; font-weight: 600; }
+  .small { font-size: 7.6pt; color: #444; }
+  .footer { position: absolute; left: 10mm; right: 10mm; bottom: 5mm; font-size: 7pt; color: #777; display: flex; justify-content: space-between; }
+
+  /* cover */
+  .cover .band { background: #111; color: #fff; margin: -9mm -10mm 4mm -10mm; padding: 7mm 10mm 5mm 10mm; }
+  .cover .band .sub { font-family: "BarlowSC", sans-serif; font-weight: 600; font-size: 10.5pt; letter-spacing: 1.2pt; text-transform: uppercase; color: #f2b600; margin-top: 1.6mm; }
+  .cover .photo { display: flex; gap: 3mm; margin-bottom: 3mm; }
+  .cover .photo img { height: 66mm; border-radius: 1.2mm; object-fit: cover; }
+  .cover .photo .side { flex: 1; font-size: 8.2pt; }
+  .feat li { margin-bottom: 1mm; }
+
+  /* contact */
+  .contact { border: 0.6mm solid #111; padding: 2.6mm 3mm; margin-top: 2mm; }
+  .contact .name { font-family: "BarlowSC", sans-serif; font-weight: 700; font-size: 14pt; }
+  .contact .tel { font-family: "BarlowSC", sans-serif; font-weight: 700; font-size: 16pt; letter-spacing: 0.6pt; }
+  .url { font-family: "BarlowSC", sans-serif; font-weight: 700; font-size: 11pt; }
+  .fill { display: inline-block; border-bottom: 0.25mm solid #111; min-width: 42mm; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SHEET 1 (outside): page 4 | page 1 ===================== -->
+<div class="sheet">
+
+  <!-- page 4: back -->
+  <div class="page left">
+    <h2>Technik in Kürze</h2>
+    <ul>
+      <li><b>Rechner:</b> Raspberry Pi 2B mit SD-Karte, startet direkt in die Zeitnehmung (kein Desktop).</li>
+      <li><b>Stromausfallsicher:</b> Das System ist schreibgeschützt, die Zeiten liegen auf einem eigenen Speicherbereich und werden sofort gespeichert. Stecker ziehen ist jederzeit erlaubt.</li>
+      <li><b>Gespeicherte Zeiten:</b> Alle Übungen bleiben auf der SD-Karte (eine Datei pro Übung). Einen Export-Knopf gibt es nicht; bei Bedarf holt der Kontakt die Dateien.</li>
+      <li><b>Ton:</b> Lautsprecher per Kabel (nicht Bluetooth), damit der Startbefehl ohne Verzögerung kommt.</li>
+      <li><b>Buzzer:</b> 2 Hirschmann-Buchsen seitlich, parallel geschaltet. Ein neuer Pilztaster (Schließer) kommt an die <b>linken zwei Kontakte</b> eines 3-poligen Hirschmann-Steckers.</li>
+      <li><b>Touchscreen:</b> absichtlich abgeschaltet (Geisterklicks), Bedienung mit der Maus.</li>
+      <li><b>Wartung:</b> per WLAN oder LAN-Kabel (liegt im Deckel). Neue Startbefehle, Updates und Einstellungen macht der Kontakt.</li>
+    </ul>
+
+    <h2>Software und Dokumentation</h2>
+    <p>Programm, vollständige Bedienungsanleitung, Schaltpläne, Installations- und Wartungsanleitung:</p>
+    <p class="url">github.com/SkyT01/bewerbstimer</p>
+    <div class="note">Das Repository ist <b>privat</b>. Zugang (GitHub-Konto) beim Kontakt unten anfragen.</div>
+    <p class="small">Wichtige Dokumente dort im Ordner <b>docs/</b>: bedienung.md (Bedienung), kurzanleitung.md, hardware.md (Fotos, Schema, Verdrahtung), wartung.md, installation.md (SD-Karte neu aufsetzen).</p>
+
+    <h2>Kontakt</h2>
+    <div class="contact">
+      <div class="name">Stefan Röbl</div>
+      <div class="tel">0660 4748544</div>
+      <div class="small">Fragen, Probleme, Zugang zum Repository, neue Startbefehle</div>
+    </div>
+
+    <p style="margin-top:4mm">Übergeben am <span class="fill"></span></p>
+    <p>an <span class="fill" style="min-width:90mm"></span></p>
+
+    <div class="footer"><span>Zeitnehmungskoffer · Bewerbsgruppe Rainbach</span><span>4</span></div>
+  </div>
+
+  <!-- page 1: cover -->
+  <div class="page cover">
+    <div class="band">
+      <h1>Zeitnehmungskoffer</h1>
+      <div class="sub">Feuerwehr-Bewerbsgruppe Rainbach · Übergabe</div>
+    </div>
+
+    <div class="photo">
+      <img src="../img/koffer_offen.jpg" alt="Koffer offen im Betrieb">
+      <div class="side">
+        <b>Im Koffer</b>
+        <ul>
+          <li>Bildschirm 7" (Deckel)</li>
+          <li>Raspberry Pi 2B</li>
+          <li>Powerbank</li>
+          <li>Lautsprecher Anker</li>
+          <li>USB-Maus</li>
+          <li>LAN-Kabel (Wartung)</li>
+        </ul>
+        <b>Extra</b>
+        <ul>
+          <li>Micro-USB-Netzteil (Laden)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Was kann der Koffer?</h2>
+    <ul class="feat">
+      <li><b>Zeitmessung auf Hundertstel</b>, Start und Stopp mit dem Pilztaster, der Maus oder der Leertaste.</li>
+      <li><b>9 Startbefehle</b> (z. B. Angriffsbefehl LFLB, Staffel, OÖ, LUX). Die Zeit startet genau am Ende des Befehls. Auch ohne Befehl möglich.</li>
+      <li><b>Bewertung</b> gegen eine einstellbare Zielzeit (15–60 s) mit Tönen: Applaus, Buh, „Anton“.</li>
+      <li><b>Zeitenliste</b> mit Bestzeit und Mittelwert, Fehler markieren, Zeiten löschen.</li>
+      <li><b>Jedes Einschalten = neue Übung.</b> Alle Zeiten bleiben gespeichert.</li>
+      <li><b>Akkubetrieb</b> über Powerbank, kein Strom am Übungsplatz nötig.</li>
+      <li><b>Ausschalten = Stecker ziehen.</b> Sicher, auch mitten im Lauf.</li>
+    </ul>
+
+    <div class="footer"><span>Kurzanleitung innen · Kontakt hinten</span><span>1</span></div>
+  </div>
+</div>
+
+<!-- ===================== SHEET 2 (inside): page 2 | page 3 ===================== -->
+<div class="sheet">
+
+  <!-- page 2 -->
+  <div class="page left">
+    <h2><span class="n">1</span>Aufbauen</h2>
+    <ol>
+      <li>Koffer öffnen. Pilztaster an <b>Buchse A oder B</b> (seitlich am Koffer) anstecken, beide gleichwertig. Maus anstecken.</li>
+      <li><b>Lautsprecher einschalten</b> (kleiner Taster seitlich). Nur leichtes Rauschen ist zu hören. Einen Ton gibt es nur beim Ausschalten.</li>
+      <li><b>USB-Stecker an der Powerbank anstecken</b> (oberer Ausgang). Nach ca. 1 Minute erscheint die Zeitnehmung. Kein Einschaltknopf.</li>
+    </ol>
+
+    <h2><span class="n">2</span>Bildschirm</h2>
+    <table>
+      <tr><td>Oben</td><td>„Übung N“ und Statusfeld: <b>BEREIT</b> · <b>ACHTUNG</b> (Befehl läuft) · <b>LÄUFT</b> · <b>ZEIT</b></td></tr>
+      <tr><td>Links</td><td>große Laufzeit, Bewertung, großer Knopf START / STOP</td></tr>
+      <tr><td>Rechts</td><td>Bestzeit, Mittelwert, Anzahl Läufe, Zeitenliste, FEHLER, LÖSCHEN</td></tr>
+      <tr><td>Unten</td><td>Startbefehl (Wappen), Startton EIN/AUS, Zielzeit</td></tr>
+      <tr><td>Gelbe Leiste</td><td>nur bei Problemen, siehe Seite 3</td></tr>
+    </table>
+
+    <h2><span class="n">3</span>Ein Lauf</h2>
+    <table>
+      <tr><td>Startbefehl wählen</td><td>Feld mit dem Wappen <b>unten links</b> anklicken, wechselt zum nächsten Befehl</td></tr>
+      <tr><td>Starten</td><td><b>Pilztaster</b> drücken oder <span class="key">START</span> klicken. Der Befehl wird abgespielt (gelber Balken), <b>danach läuft die Zeit</b>.</td></tr>
+      <tr><td>Stoppen</td><td><b>Pilztaster</b> drücken oder <span class="key">STOP</span> klicken</td></tr>
+      <tr><td>Abbrechen</td><td>Pilztaster oder <span class="key">ABBRECHEN</span> <b>während des Befehls</b>: Lauf wird verworfen</td></tr>
+      <tr><td>Ohne Befehl</td><td>Unten <span class="key">STARTTON AUS</span>: Zeit startet sofort beim Drücken</td></tr>
+    </table>
+    <ul>
+      <li>Läufe unter <b>10 s</b> werden verworfen (Fehlauslösung).</li>
+      <li>Ein Druck zählt einmal, auch bei langem Halten.</li>
+      <li>Während eines Laufs sind Liste, Zielzeit und Startbefehl gesperrt.</li>
+    </ul>
+
+    <div class="footer"><span>Zeitnehmungskoffer · Kurzanleitung</span><span>2</span></div>
+  </div>
+
+  <!-- page 3 -->
+  <div class="page">
+    <h2><span class="n">4</span>Zeiten und Bewertung</h2>
+    <table>
+      <tr><td>Zielzeit</td><td>Schieberegler unten (15–60 s, Standard 40 s)</td></tr>
+      <tr><td>Töne</td><td><span class="ok">Applaus</span> = 3 s unter Zielzeit · <span class="bad">Buh</span> = 3 s darüber · <b>„Anton“</b> = dazwischen und besser als der Mittelwert</td></tr>
+      <tr><td>Balken in der Liste</td><td><span class="ok">grün</span> = unter Zielzeit · <span class="bad">rot</span> = darüber · <span class="blue">blau F</span> = Fehler</td></tr>
+      <tr><td>Fehler eintragen</td><td><b>Direkt nach dem Lauf</b> <span class="key">FEHLER</span> klicken (der letzte Lauf ist schon markiert)</td></tr>
+      <tr><td>Fehler entfernen</td><td>Lauf anklicken, <span class="key">FEHLER AUFHEBEN</span></td></tr>
+      <tr><td>Zeit löschen</td><td>Lauf anklicken, <span class="key">LÖSCHEN</span>, nochmal <span class="key">LÖSCHEN</span></td></tr>
+      <tr><td>Ältere Läufe</td><td>Mausrad über der Liste</td></tr>
+    </table>
+    <p class="small">Bestzeit zählt nur Läufe ohne Fehler, der Mittelwert zählt alle Läufe. Zeiten werden sofort gespeichert.</p>
+
+    <h2><span class="n">5</span>Abbauen und Laden</h2>
+    <ol>
+      <li><b>USB-Stecker von der Powerbank abziehen.</b> Die Zeiten sind schon gespeichert.</li>
+      <li>Lautsprecher ausschalten (der Ton dabei ist normal).</li>
+    </ol>
+    <div class="note"><b>Etwa alle 3–4 Übungen laden:</b> Powerbank mit dem Micro-USB-Netzteil. Dabei auch den <b>Lautsprecher</b>: Audiokabel abstecken, Netzteil an dieselbe Buchse, danach <b>Audiokabel wieder anstecken</b>.</div>
+
+    <h2><span class="n">6</span>Wenn etwas nicht geht</h2>
+    <table>
+      <tr><td>Bildschirm schwarz</td><td>Powerbank geladen? Stecker und HDMI-Kabel prüfen, 1 Minute warten</td></tr>
+      <tr><td>Kein Ton</td><td>Lautsprecher an (Rauschen)? Audiokabel am Lautsprecher angesteckt? Akku leer?</td></tr>
+      <tr><td>Pilztaster geht nicht</td><td>Stecker prüfen, andere Buchse probieren. <span class="key">START</span>/<span class="key">STOP</span> am Bildschirm geht immer.</td></tr>
+      <tr><td>Gelbe Leiste</td><td>Text lesen. „Buzzer nicht verfügbar“: wie oben. „Datenpartition …“: Zeitnahme geht, Zeiten werden aber <b>nicht gespeichert</b>, Kontakt anrufen.</td></tr>
+      <tr><td>Programm hängt</td><td>USB-Stecker an der Powerbank abziehen, 5 s warten, wieder anstecken</td></tr>
+    </table>
+    <p class="small">Weiter unklar? Kontakt auf der Rückseite.</p>
+
+    <div class="footer"><span>Zeitnehmungskoffer · Kurzanleitung</span><span>3</span></div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -7,6 +7,9 @@ unterscheiden.
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Dokumentation: Fotos vom Koffer, Übersichtsschema, Verdrahtungsplan der
+  Buzzer-Buchsen (`docs/img/`), Stromversorgung über Powerbank und Laden,
+  Übergabe-Faltblatt A4→A5 (`docs/uebergabe/`).
 - Phase 4: Datenpartition `/data` (ext4, eigene Partition), schreibgeschütztes
   System per `deploy/overlay.sh on|off|status` (`overlayroot=tmpfs:recurse=0`,
   damit `/data` direkt auf die Karte schreibt), Warnbanner bei fehlender oder
