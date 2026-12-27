@@ -17,10 +17,6 @@ Schnellere Alternative: fertiges Image vom Backup aufspielen, siehe
 
 Befehle mit „Mac“ laufen am Mac, alle anderen am Pi (per SSH als `bwg`).
 
-> **Stand 2026-12-27:** Abschnitt 8 (Datenpartition) wird noch ausgearbeitet.
-> Bis dahin die Karte **nicht** neu beschreiben: möglicherweise muss die
-> Partition vor dem ersten Start angelegt werden.
-
 ## 0. Alte Karte sichern (Mac)
 
 Nur wenn die Karte schon ein funktionierendes System trägt und es keine
@@ -50,24 +46,83 @@ sondern auf ein externes Laufwerk (O11).
    - Dienste: **SSH aktivieren**. Empfohlen: „nur Public Key“ mit dem
      Schlüssel des Mac (`~/.ssh/id_ed25519.pub`), sonst Passwort.
    - Zeitzone `Europe/Vienna`, Tastatur `de`
-4. Auf die SD-Karte schreiben.
+4. Auf die SD-Karte schreiben. Der Imager wirft die Karte danach aus.
+
+### `cmdline.txt` anpassen, **vor dem ersten Start** (Mac)
+
+Karte erneut einstecken; sie erscheint als Laufwerk `bootfs`. Zwei
+Änderungen an der einzigen Zeile von `cmdline.txt`:
+
+- das Wort `resize` **entfernen**: sonst vergrößert das System beim ersten
+  Start die Systempartition auf die ganze Karte, und für die Datenpartition
+  bleibt kein Platz (Skript `resize_early`, wirkt nur mit diesem Wort);
+- `video=HDMI-A-1:1024x600M@60D` **anhängen**: ohne diesen Eintrag bleibt
+  der Koffer-Bildschirm schwarz (er meldet sich nicht selbst am HDMI an).
+
+```sh
+cat /Volumes/bootfs/cmdline.txt                 # check: contains " resize"
+cp /Volumes/bootfs/cmdline.txt ~/cmdline.txt.orig
+sed -i '' -E -e 's/ resize( |$)/\1/' -e '1 s/$/ video=HDMI-A-1:1024x600M@60D/' /Volumes/bootfs/cmdline.txt
+cat /Volumes/bootfs/cmdline.txt                 # one line, no "resize", ends with video=...
+diskutil eject /Volumes/bootfs
+```
+
+Steht in `cmdline.txt` **kein** `resize`: nicht weitermachen, sondern
+klären (dann vergrößert diese Image-Version anders).
 
 ## 2. Erster Start und Grundpakete
 
-Karte in den Koffer, Netzteil anstecken. Der Bildschirm bleibt bis
-Abschnitt 5 schwarz (normal, siehe dort). Nach ein bis zwei Minuten (Mac):
+Karte in den Koffer, Netzteil anstecken. Der erste Start dauert länger
+(Benutzer, WLAN und SSH werden eingerichtet). Nach ein bis zwei Minuten (Mac):
 
 ```sh
 ssh-keygen -R bwgtime.local        # forget the key of the old installation
 ssh bwg@bwgtime.local
 ```
 
-Dann am Pi:
+### Datenpartition anlegen (Phase 4)
+
+**Zuerst**, solange die Systempartition noch klein ist (sonst reicht der
+Platz für die Updates nicht). Eigene Partition für die Zeiten (ext4, 1 GiB,
+Name `data`) am Ende der Karte; danach wird die Systempartition in den Platz
+dazwischen vergrößert. Voraussetzung: `resize` wurde in Abschnitt 1 entfernt.
+Prüfen:
+
+```sh
+lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT /dev/mmcblk0
+```
+
+Erwartet: `mmcblk0p2` nur wenige GB groß (nicht ~29 GB). Dann:
 
 ```sh
 sudo apt update
+sudo apt install parted cloud-guest-utils   # parted, growpart
+DISK_MIB=$(( $(cat /sys/block/mmcblk0/size) / 2048 ))
+sudo parted -s /dev/mmcblk0 -- mkpart primary ext4 $((DISK_MIB - 1025))MiB 100%
+lsblk /dev/mmcblk0                          # mmcblk0p3 (1G) must be listed; if not: sudo reboot
+sudo mkfs.ext4 -L data /dev/mmcblk0p3
+sudo growpart /dev/mmcblk0 2                # system partition up to the data partition
+sudo resize2fs /dev/mmcblk0p2
+sudo mkdir -p /data
+echo 'LABEL=data  /data  ext4  defaults,noatime,nofail  0  2' | sudo tee -a /etc/fstab
+sudo systemctl daemon-reload
+sudo mount /data
+lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT /dev/mmcblk0
+```
+
+Erwartet: `mmcblk0p2` ca. 28 GB unter `/`, `mmcblk0p3` 1 GB mit Label
+`data` unter `/data`. Nach einem Neustart muss `/data` wieder eingehängt
+sein (`findmnt /data`). `nofail`: ist die Partition einmal defekt, startet
+der Pi trotzdem in die App (statt in eine Notfall-Konsole); die Zeiten
+landen dann nicht dauerhaft auf der Karte (Warnung in der App: Phase 4, O18).
+
+### Grundpakete
+
+```sh
 sudo apt full-upgrade
 sudo apt install git python3-pyqt5 cage python3-gpiozero python3-lgpio alsa-utils libinput-tools usbutils python3-pytest
+sudo apt purge rpi-connect-lite         # remote access service, not needed
+sudo apt autoremove
 sudo reboot
 ```
 
@@ -134,9 +189,9 @@ dann `yes`.
 ## 5. Display, Ton, Touch
 
 ### Display
-**Pflicht** für diesen Bildschirm (meldet sich nicht selbst am HDMI an, sonst
-bleibt er schwarz). An die einzige Zeile in `/boot/firmware/cmdline.txt`
-anhängen:
+Der `video=`-Eintrag wurde schon in Abschnitt 1 gesetzt. Prüfen:
+`~/zeitnehmung/phase1/display_check.sh` zeigt `HDMI-A-1: connected`,
+`1024x600`. Fehlt er (Bildschirm schwarz), nachträglich am Pi:
 
 ```sh
 sudo cp /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.bak
@@ -144,9 +199,6 @@ sudo sed -i '1 s/$/ video=HDMI-A-1:1024x600M@60D/' /boot/firmware/cmdline.txt
 cat /boot/firmware/cmdline.txt     # must be a single line
 sudo reboot
 ```
-
-Danach erscheint die Textkonsole. Prüfen: `~/zeitnehmung/phase1/display_check.sh`
-zeigt `HDMI-A-1: connected`, `1024x600`.
 
 ### Ton
 ```sh
@@ -203,7 +255,8 @@ Erwartet: `buzzer on BCM 24`, keine Warnungen, kein gelber Balken in der App.
    bleibt sie erhalten und die Vorlage landet daneben als `config.toml.new`.
    Mit `--replace-config` wird die Vorlage übernommen (alte Datei →
    `config.toml.bak`).
-5. legt `/data/zeitnehmung` an (gehört `timer`).
+5. legt `/data/zeitnehmung` an (gehört `timer`), auf der Datenpartition aus
+   Abschnitt 2.
 6. legt die Touch-Regel an, falls sie fehlt.
 7. installiert `zeitnehmung.service`, schaltet die Textkonsole auf tty1 ab
    (`getty@tty1`) und aktiviert den Dienst beim Booten. Lief der Dienst schon,
@@ -224,7 +277,8 @@ Kiosk-Dienst: `sudo systemctl start zeitnehmung-dev@bwg`, zurück mit
 
 Ziel: Netzstecker ziehen ist jederzeit sicher.
 
-1. **Datenpartition** `/data` (Abschnitt 8): dort liegen nur die Zeiten.
+1. **Datenpartition** `/data`: schon bei der Installation angelegt
+   (Abschnitt 2). Dort liegen nur die Zeiten.
 2. **Read-only-Root**: `sudo raspi-config` → Performance Options → Overlay File
    System → aktivieren (Boot-Partition ebenfalls schreibgeschützt).
 3. Tests:
@@ -236,16 +290,7 @@ Ziel: Netzstecker ziehen ist jederzeit sicher.
 Änderungen am System (Updates, Konfiguration) danach nur mit deaktiviertem
 Overlay, siehe [Wartung](wartung.md#updates).
 
-## 8. Datenpartition **[wird ausgearbeitet]**
-
-Eigene Partition (ext4, ca. 1 GB) am Ende der Karte, eingehängt unter
-`/data` (`/etc/fstab`, `noatime`). Offen ist, wie sie neben der
-Systempartition entsteht: Raspberry Pi OS vergrößert die Systempartition
-beim ersten Start auf die ganze Karte, und eine eingehängte Systempartition
-lässt sich nicht verkleinern. Wird nach Prüfung des Erststart-Skripts von
-trixie ergänzt.
-
-## 9. Abschluss
+## 8. Abschluss
 
 - Image der fertigen Karte erstellen (wie Abschnitt 0) und sicher ablegen.
 - Version und Datum in [CHANGELOG.md](../CHANGELOG.md) eintragen.
