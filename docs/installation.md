@@ -92,11 +92,12 @@ Prüfen:
 lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT /dev/mmcblk0
 ```
 
-Erwartet: `mmcblk0p2` nur wenige GB groß (nicht ~29 GB). Dann:
+Erwartet: `mmcblk0p2` nur ca. 2 GB groß, davon nur ca. 100 MB frei (nicht
+~29 GB). **Kein `apt update` vorher**: die Paketlisten allein würden den
+freien Platz füllen. `parted`, `growpart`, `sfdisk` und `resize2fs` sind im
+Image schon enthalten (geprüft 2026-12-27). Dann:
 
 ```sh
-sudo apt update
-sudo apt install parted cloud-guest-utils   # parted, growpart
 DISK_MIB=$(( $(cat /sys/block/mmcblk0/size) / 2048 ))
 sudo parted -s /dev/mmcblk0 -- mkpart primary ext4 $((DISK_MIB - 1025))MiB 100%
 lsblk /dev/mmcblk0                          # mmcblk0p3 (1G) must be listed; if not: sudo reboot
@@ -110,7 +111,8 @@ sudo mount /data
 lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT /dev/mmcblk0
 ```
 
-Erwartet: `mmcblk0p2` ca. 28 GB unter `/`, `mmcblk0p3` 1 GB mit Label
+Erwartet (32-GB-Karte, 2026-12-27): `growpart` meldet `CHANGED: partition=2`,
+`mmcblk0p2` ca. 28 GB unter `/`, `mmcblk0p3` 1 GB mit Label
 `data` unter `/data`. Nach einem Neustart muss `/data` wieder eingehängt
 sein (`findmnt /data`). `nofail`: ist die Partition einmal defekt, startet
 der Pi trotzdem in die App (statt in eine Notfall-Konsole); die Zeiten
@@ -119,6 +121,7 @@ landen dann nicht dauerhaft auf der Karte (Warnung in der App: Phase 4, O18).
 ### Grundpakete
 
 ```sh
+sudo apt update
 sudo apt full-upgrade
 sudo apt install git python3-pyqt5 cage python3-gpiozero python3-lgpio alsa-utils libinput-tools usbutils python3-pytest
 sudo apt purge rpi-connect-lite         # remote access service, not needed
