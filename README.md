@@ -16,7 +16,7 @@ Raspbian Jessie, 2015–2020).
 | 0 | Altsystem sichern (SD-Karten-Image) | erledigt (2026-12-26) |
 | 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Pilztaster messen, sobald verfügbar |
 | 2 | Neue Timer-App (am Mac entwickelt) | erledigt (2026-12-27): läuft am Koffer, Buzzer und Töne OK |
-| 3 | Kiosk-Betrieb am Pi (systemd + cage) | in Arbeit (seit 2026-12-27): gebaut, Test am Koffer offen |
+| 3 | Kiosk-Betrieb am Pi (systemd + cage) | fast erledigt (2026-12-27): läuft am Koffer, Autostart ca. 55 s; offen: B6, B11 |
 | 4 | Härtung (Read-only-Root, Datenpartition) | geplant |
 | 5 | Praxistest beim Training | geplant |
 
@@ -38,8 +38,10 @@ Dokumentation mit **[geplant]** markiert.
   (O4).
 - **Phase 3 läuft** (Freigabe 2026-12-27). Gebaut und am Mac getestet
   (71 Tests): Kiosk-Dienst `zeitnehmung.service`, `deploy/install.sh` (E23).
-  Kein USB-Export (E22). **Offen:** Test am Koffer nach
-  [Test Phase 3](docs/test-koffer-phase3.md).
+  Kein USB-Export (E22). Test am Koffer 2026-12-27
+  ([Test Phase 3](docs/test-koffer-phase3.md)): Installation, Autostart
+  (ca. 55 s), Neustart nach Absturz, Buzzer OK. **Offen:** Touch ohne
+  Wirkung (B6), Wartungskonsole Strg+Alt+F2 (B11).
 - Sobald die Pilztaster verfügbar sind: `phase1/buzzer_test.py` damit
   wiederholen (O3).
 

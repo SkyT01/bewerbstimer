@@ -300,7 +300,7 @@ tools/
 | Anzeige | `cage` (Wayland-Kiosk), Fallback Qt `eglfs` | cage funktioniert |
 | GPIO | `gpiozero` + `lgpio` aus apt | OK |
 | Ton | `aplay` (alsa-utils) | OK |
-| Start | systemd, `zeitnehmung.service` | gebaut, Test am Koffer offen |
+| Start | systemd, `zeitnehmung.service` | läuft, Autostart ca. 55 s (2026-12-27) |
 
 ## 11. Kiosk-Betrieb (E23)
 
@@ -321,6 +321,12 @@ Dienst-Details:
 - `Restart=always`, `RestartSec=2`, `StartLimitIntervalSec=0`: startet nach
   jedem Absturz neu und gibt nie auf. Ein Neustart beginnt eine neue Übung
   (E20).
+- `LG_WD=/run/zeitnehmung` (`RuntimeDirectory=`): lgpio legt Hilfsdateien
+  im Arbeitsverzeichnis an, `/opt/zeitnehmung` ist für `timer` nicht
+  beschreibbar. `GPIOZERO_PIN_FACTORY=lgpio` verhindert den stillen Rückfall
+  auf andere GPIO-Treiber (deren Fehler verdeckten die Ursache).
+- `SyslogIdentifier=zeitnehmung`: App-Log mit `journalctl -b -t zeitnehmung`
+  (PAM verschiebt die Prozesse in eine Login-Sitzung, `-u` zeigt sie nicht).
 - `PYTHONDONTWRITEBYTECODE=1`: kein `__pycache__` zur Laufzeit; `install.sh`
   übersetzt die Module vorab (später ist das Dateisystem schreibgeschützt).
 - `timer` ist bewusst **kein** Systembenutzer (UID ≥ 1000) wie das Konto, mit

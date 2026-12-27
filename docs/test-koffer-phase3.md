@@ -91,17 +91,30 @@ journalctl -b -t zeitnehmung --no-pager -n 40
 
 | Nr. | Ergebnis | Bemerkung |
 |---|---|---|
-| B1 | | |
-| B2 | | |
-| B3 | | |
-| B4 | | |
-| B5 | | |
-| B6 | | |
-| B7 | | |
-| B8 | | |
-| B9 | | |
-| B10 | | |
-| B11 | | |
+| B1 | OK | `install.sh` lief durch (2026-12-27) |
+| B2 | OK | App erscheint unter Benutzer `timer` |
+| B3 | OK nach Korrektur | Zuerst „Buzzer nicht verfügbar“: lgpio legt Hilfsdateien (`.lgd-nfy*`) im Arbeitsverzeichnis an, `/opt/zeitnehmung` ist für `timer` nicht beschreibbar; gpiozero fiel still auf sysfs zurück (`Errno 22`). Behoben mit `LG_WD=/run/zeitnehmung` und `GPIOZERO_PIN_FACTORY=lgpio` im Dienst |
+| B4 | OK | Lauf mit Buzzer |
+| B5 | OK | `uebung_0001.csv` nach dem ersten gültigen Lauf |
+| B6 | offen | |
+| B7 | OK | Neustart von selbst; „Übung 2“, sobald Übung 1 einen Lauf hat (ohne Lauf wieder „Übung 1“, wie vorgesehen) |
+| B8 | OK | |
+| B9 | OK | Kaltstart ohne Eingriff; der Fehlstart aus Phase 2 trat nicht auf |
+| B10 | OK | ca. 55 s vom Einstecken bis bedienbar |
+| B11 | offen | |
+
+Beobachtungen:
+
+- App-Log nicht unter `journalctl -u zeitnehmung`: `PAMName=login` verschiebt
+  die Prozesse in eine Login-Sitzung. Seit `SyslogIdentifier=zeitnehmung`:
+  `journalctl -b -t zeitnehmung`. Das erklärt auch die fehlenden Zeilen der
+  Test-Unit in Phase 2.
+- cage wählt 1024x600 mit **43 Hz** (vom Panel „bevorzugt“), nicht die 60 Hz
+  aus `cmdline.txt` (gilt nur für die Textkonsole). Ohne Einfluss auf die
+  Messung; Ziffern sahen in Phase 2 sauber aus. Nur bei unruhiger Anzeige
+  nachgehen (`wlr-randr`).
+- Harmlos im Log: `Cannot find Xwayland binary` (kein X11 nötig),
+  `Wayland does not support QWindow::requestActivate()`.
 
 ## 7. Zurück zur Test-Unit (falls nötig)
 
