@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from PyQt5.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
+from PyQt5.QtCore import QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QFontMetricsF, QPainter, QPen, QPixmap
 from PyQt5.QtWidgets import QAbstractButton, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
@@ -42,10 +42,36 @@ class TimeDisplay(QWidget):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
     def set_time(self, text: str, color: str) -> None:
-        if text != self._text or QColor(color) != self._color:
-            self._text = text
-            self._color = QColor(color)
+        """Repaint only the characters that changed (usually the hundredths).
+
+        Digits share one cell width, so unchanged characters stay exactly in
+        place; this keeps the per-frame paint cost low on the Pi 2B.
+        """
+        new_color = QColor(color)
+        if text == self._text and new_color == self._color:
+            return
+        old = self._text
+        self._text = text
+        if new_color != self._color or len(old) != len(text):
+            self._color = new_color
             self.update()
+            return
+        changed = [i for i, (a, b) in enumerate(zip(old, text)) if a != b]
+        font, _ = self._layout_font(text)
+        x0, x1 = self._span(text, changed[0], changed[-1])
+        pad = 2 + font.pixelSize() // 25   # antialiasing and glyph overhang
+        self.update(QRect(int(x0) - pad, 0, int(x1 - x0) + 2 * pad, self.height()))
+
+    def _layout_font(self, text: str):
+        int_digits = max(2, len(text.split(",")[0]))
+        return self._font_for("8" * int_digits + ",88")
+
+    def _span(self, text: str, first: int, last: int) -> tuple:
+        """x range covering characters first..last."""
+        font, _ = self._layout_font(text)
+        widths = _fixed_cell_layout(QFontMetricsF(font), text)
+        x0 = sum(widths[:first])
+        return x0, x0 + sum(widths[first:last + 1])
 
     def _font_for(self, reference: str):
         """Largest font whose ink box (cap top to comma tail) fits; returns (font, baseline)."""
@@ -63,8 +89,7 @@ class TimeDisplay(QWidget):
         return self._cache[key]
 
     def paintEvent(self, _event):
-        int_digits = max(2, len(self._text.split(",")[0]))
-        font, baseline = self._font_for("8" * int_digits + ",88")
+        font, baseline = self._layout_font(self._text)
         p = QPainter(self)
         p.setRenderHint(QPainter.TextAntialiasing)
         p.setFont(font)
