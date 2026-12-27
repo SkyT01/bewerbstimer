@@ -37,7 +37,7 @@ Datum = letzte Änderung von `MyTimer.java`. Betrieben wurde zuletzt
 
 Die Spalte „Besonderheiten“ ist aus Dateinamen und -daten abgeleitet, nicht
 aus einem Vergleich des Quellcodes. Die CSV-Dateien in V1.1 bis V1.8 sind
-Zeiten aus Trainings 2016–2017 (Zeit in ms, `ok`/`fail`, Zielzeit).
+Zeiten aus Trainings 2016–2017: Zeit in ms, `ok`/`fail` = unter/über der eingestellten Zielzeit (in Klammern, ms), **keine** Fehler-Markierung. Ab V1.9 (März 2017) war das Speichern im Code auskommentiert; danach wurden keine Zeiten mehr gespeichert.
 
 ## Starten (nur Altsystem)
 
