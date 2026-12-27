@@ -137,16 +137,41 @@ def next_practice_number(data_dir: Path) -> int:
     return max(numbers, default=0) + 1
 
 
-def check_mount(mount_point: str, ismount=os.path.ismount) -> Optional[str]:
-    """German notice if the data partition is configured but not mounted (O18).
+VOLATILE_FS = ("overlay", "tmpfs", "ramfs")
+
+
+def mount_fstype(mount_point: str, mounts_file: str = "/proc/self/mounts") -> Optional[str]:
+    """File system type mounted at mount_point (last entry wins), None if not mounted."""
+    target = os.path.realpath(mount_point)
+    fstype = None
+    try:
+        with open(mounts_file, encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) >= 3 and parts[1].replace("\\040", " ") == target:
+                    fstype = parts[2]
+    except OSError:
+        return None
+    return fstype
+
+
+def check_mount(mount_point: str, fstype_of=mount_fstype) -> Optional[str]:
+    """German notice if the data partition is configured but not usable (O18).
 
     Without it the times land on the root file system, which is a RAM overlay
-    once the system is read-only: they would be lost at power-off.
+    once the system is read-only. An overlay or tmpfs mounted at the data
+    mount point is just as volatile (overlayroot with recurse=1 does that).
     """
-    if not mount_point or ismount(mount_point):
+    if not mount_point:
         return None
-    log.error("%s is not a mount point: data partition missing", mount_point)
-    return "Datenpartition fehlt – Zeiten werden nicht dauerhaft gespeichert"
+    fstype = fstype_of(mount_point)
+    if fstype is None:
+        log.error("%s is not a mount point: data partition missing", mount_point)
+        return "Datenpartition fehlt – Zeiten werden nicht dauerhaft gespeichert"
+    if fstype in VOLATILE_FS:
+        log.error("%s is mounted as %s: times are kept in RAM only", mount_point, fstype)
+        return "Datenpartition nur im Arbeitsspeicher – Zeiten werden nicht dauerhaft gespeichert"
+    return None
 
 
 class PracticeStore:

@@ -43,7 +43,7 @@ python3 -m venv .venv
 python3 -m pytest -q tests                 # am Pi (python3-pytest aus apt)
 ```
 
-75 Tests (Stand 2026-12-27), am Mac ca. 2 s, am Pi 2B einige Sekunden.
+78 Tests (Stand 2026-12-27), am Mac ca. 2 s, am Pi 2B einige Sekunden.
 
 | Datei | Prüft |
 |---|---|

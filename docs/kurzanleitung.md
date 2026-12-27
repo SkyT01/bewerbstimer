@@ -50,7 +50,7 @@ Netzstecker ziehen. Die Zeiten sind dann schon gespeichert.
 | Problem | Abhilfe |
 |---|---|
 | Bildschirm schwarz | Netzteil prüfen, HDMI-Kabel prüfen, 1 Minute warten |
-| Gelbe Leiste oben | Text lesen; „Buzzer nicht verfügbar“: Stecker prüfen, START/STOP am Bildschirm geht immer; „Datenpartition fehlt“: Zeitnahme geht, Zeiten werden aber nicht gespeichert – Technik verständigen |
+| Gelbe Leiste oben | Text lesen; „Buzzer nicht verfügbar“: Stecker prüfen, START/STOP am Bildschirm geht immer; „Datenpartition fehlt“ oder „… nur im Arbeitsspeicher“: Zeitnahme geht, Zeiten werden aber nicht gespeichert – Technik verständigen |
 | Kein Ton | Lautsprecher-Kabel und -Lautstärke prüfen |
 | Buzzer reagiert nicht | Buzzer-Stecker prüfen; START/STOP am Bildschirm geht immer |
 | App hängt | Netzstecker ziehen, 5 s warten, wieder anstecken |

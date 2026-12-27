@@ -118,6 +118,7 @@ systemctl status zeitnehmung
 | Geisterklicks | Touch nicht deaktiviert | `phase1/touch_check.sh` (soll `LIBINPUT_IGNORE_DEVICE=1` zeigen) |
 | Maus geht nicht | udev-Regel trifft Maus | Regel in `/etc/udev/rules.d/99-ignore-touchscreen.rules` prüfen |
 | Zeiten nach Neustart weg | Datenpartition nicht gemountet | `findmnt /data` |
+| Gelber Balken „Datenpartition nur im Arbeitsspeicher“ | `/data` liegt im Overlay (RAM), `overlayroot` ohne `recurse=0` | `findmnt /data` (Typ muss `ext4` sein); `cmdline.txt` prüfen, siehe [Installation](installation.md) Abschnitt 7 |
 | Gelber Balken „Datenpartition fehlt“ | `/data` nicht eingehängt (Partition defekt oder Eintrag in `/etc/fstab` fehlt) | `findmnt /data`, `lsblk -f`, `sudo fsck -y /dev/mmcblk0p3`, dann Neustart; Zeiten dieser Übung gehen beim Ausschalten verloren |
 | Nur blinkender Cursor | Dienst läuft nicht | `systemctl status zeitnehmung`, `journalctl -b -u zeitnehmung` |
 | Konsole nötig, App läuft | – | USB-Tastatur, Strg+Alt+F2 (zurück: Strg+Alt+F1) oder SSH |

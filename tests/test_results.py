@@ -1,7 +1,7 @@
 import pytest
 
 from zeitnehmung.results import (EV_DELETE, EV_PENALTY_OFF, EV_PENALTY_ON, EV_RUN, Event,
-                                 Practice, PracticeStore, StorageError, check_mount, load_practice,
+                                 Practice, PracticeStore, StorageError, check_mount, load_practice, mount_fstype,
                                  next_practice_number, parse_events, replay)
 
 
@@ -111,18 +111,62 @@ def test_storage_error_when_path_is_not_writable(tmp_path):
         store.append(run(1, 38_000))
 
 
+MOUNTS_OK = """\
+/dev/mmcblk0p2 /media/root-ro ext4 ro,relatime 0 0
+overlayroot / overlay rw,relatime,lowerdir=/media/root-ro 0 0
+/dev/mmcblk0p3 /data ext4 rw,noatime 0 0
+"""
+
+# Seen on the case 2026-12-27: overlayroot with recurse=1 also overlays /data.
+MOUNTS_DATA_OVERLAY = """\
+/dev/mmcblk0p2 /media/root-ro ext4 ro,relatime 0 0
+overlayroot / overlay rw,relatime,lowerdir=/media/root-ro 0 0
+/dev/mmcblk0p3 /media/root-ro/data ext4 ro,noatime 0 0
+/media/root-ro/data /data overlay rw,relatime,lowerdir=/media/root-ro/data 0 0
+"""
+
+MOUNTS_NO_DATA = """\
+/dev/mmcblk0p2 / ext4 rw,relatime 0 0
+"""
+
+
+def mounts(tmp_path, text):
+    f = tmp_path / "mounts"
+    f.write_text(text)
+    return str(f)
+
+
+def test_mount_fstype_reads_the_last_entry(tmp_path):
+    f = mounts(tmp_path, MOUNTS_DATA_OVERLAY)
+    assert mount_fstype("/data", f) == "overlay"
+    assert mount_fstype("/", f) == "overlay"
+    assert mount_fstype("/nothing", f) is None
+
+
+def test_mount_fstype_missing_file(tmp_path):
+    assert mount_fstype("/data", str(tmp_path / "missing")) is None
+
+
 def test_check_mount_disabled_when_not_configured():
-    assert check_mount("", ismount=lambda p: False) is None
+    assert check_mount("", fstype_of=lambda p: None) is None
 
 
-def test_check_mount_ok_when_mounted():
-    assert check_mount("/data", ismount=lambda p: p == "/data") is None
+def test_check_mount_ok_on_real_partition(tmp_path):
+    f = mounts(tmp_path, MOUNTS_OK)
+    assert check_mount("/data", fstype_of=lambda p: mount_fstype(p, f)) is None
 
 
-def test_check_mount_warns_when_partition_missing():
-    msg = check_mount("/data", ismount=lambda p: False)
+def test_check_mount_warns_when_partition_missing(tmp_path):
+    f = mounts(tmp_path, MOUNTS_NO_DATA)
+    msg = check_mount("/data", fstype_of=lambda p: mount_fstype(p, f))
     assert msg == "Datenpartition fehlt – Zeiten werden nicht dauerhaft gespeichert"
 
 
-def test_check_mount_real_directory_is_not_a_mount(tmp_path):
-    assert check_mount(str(tmp_path)) is not None
+def test_check_mount_warns_when_data_is_an_overlay(tmp_path):
+    f = mounts(tmp_path, MOUNTS_DATA_OVERLAY)
+    msg = check_mount("/data", fstype_of=lambda p: mount_fstype(p, f))
+    assert msg == "Datenpartition nur im Arbeitsspeicher – Zeiten werden nicht dauerhaft gespeichert"
+
+
+def test_check_mount_warns_on_tmpfs():
+    assert check_mount("/data", fstype_of=lambda p: "tmpfs") is not None
