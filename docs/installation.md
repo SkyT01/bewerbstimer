@@ -279,14 +279,25 @@ Die Test-Unit `zeitnehmung-dev@.service` startet die App direkt aus
 Kiosk-Dienst: `sudo systemctl start zeitnehmung-dev@bwg`, zurück mit
 `sudo systemctl start zeitnehmung`.
 
-## 7. Härtung **[geplant, Phase 4]**
+## 7. Härtung (Phase 4)
 
 Ziel: Netzstecker ziehen ist jederzeit sicher.
 
 1. **Datenpartition** `/data`: schon bei der Installation angelegt
    (Abschnitt 2). Dort liegen nur die Zeiten.
-2. **Read-only-Root**: `sudo raspi-config` → Performance Options → Overlay File
-   System → aktivieren (Boot-Partition ebenfalls schreibgeschützt).
+2. **Read-only-Root** (Systempartition als Overlay im Arbeitsspeicher, `/data`
+   bleibt beschreibbar):
+   ```sh
+   sudo apt install overlayroot      # falls noch nicht installiert
+   cd ~/zeitnehmung
+   sudo ./deploy/overlay.sh on
+   sudo reboot
+   sudo ./deploy/overlay.sh status   # erwartet: "/ overlay", /data ext4 rw, /boot ro
+   ```
+   **Nicht** `raspi-config` verwenden: es setzt `overlayroot=tmpfs` ohne
+   `recurse=0`, dann liegt auch `/data` nur im Arbeitsspeicher und alle Zeiten
+   sind nach dem Ausschalten weg (O19). Die App zeigt in dem Fall den Banner
+   „Datenpartition nur im Arbeitsspeicher“.
 3. Tests:
    - App per `sudo pkill -f '^/usr/bin/python3 /opt/zeitnehmung/app/main.py'`
      beenden → startet innerhalb weniger Sekunden neu.

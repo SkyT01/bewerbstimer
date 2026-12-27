@@ -61,11 +61,18 @@ zusammenführen.
 Ab Phase 4 (Read-only-Root) zusätzlich:
 
 ```sh
-sudo raspi-config        # Overlay File System deaktivieren, Neustart
+cd ~/zeitnehmung
+sudo ./deploy/overlay.sh off; sudo reboot
 sudo nano /etc/zeitnehmung/config.toml
 sudo systemctl restart zeitnehmung
-sudo raspi-config        # Overlay wieder aktivieren, Neustart
+sudo ./deploy/overlay.sh on; sudo reboot
 ```
+
+Mit aktivem Overlay landen Änderungen am System (auch `git pull`,
+`install.sh`, `apt`) nur im Arbeitsspeicher und sind nach dem Neustart weg.
+`sudo ./deploy/overlay.sh status` zeigt den aktuellen Zustand. Nicht
+`raspi-config` für das Overlay verwenden (siehe
+[Installation](installation.md#7-härtung-phase-4)).
 
 ### Neuen Startbefehl hinzufügen
 1. Original-WAV (16 bit) nach `assets/audio/original/` im Repository legen.
@@ -87,11 +94,12 @@ sudo raspi-config        # Overlay wieder aktivieren, Neustart
 
 Etwa einmal pro Saison, vor dem ersten Training:
 
-1. Overlay deaktivieren (siehe oben), Neustart.
+1. Overlay deaktivieren: `sudo ./deploy/overlay.sh off`, Neustart.
 2. Systemupdate: `sudo apt update` und danach `sudo apt full-upgrade`.
 3. App-Update: im Repository-Ordner `git pull`, dann `sudo ./deploy/install.sh`.
 4. Kurztest: Lauf mit Buzzer, Ton, Maus.
-5. Overlay aktivieren, Neustart.
+5. Overlay aktivieren: `sudo ./deploy/overlay.sh on`, Neustart, danach
+   `sudo ./deploy/overlay.sh status` prüfen.
 6. Neues Image als Ersatzkarte erstellen.
 
 ## Logs ansehen
