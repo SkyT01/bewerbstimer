@@ -49,3 +49,4 @@
 | O14 | Gibt es den Staffel-Startbefehl als Original-WAV? (derzeit aus MP3 umgewandelt) | Gruppe | vor Phase 2 |
 | O15 | ~~Targus-Bluetooth-Stick: wofür?~~ Erledigt, siehe E15. | – | – |
 | O16 | ~~Was passiert nach einem Neustart?~~ Erledigt: neue Übung, siehe E20. | – | – |
+| O17 | WLAN war am 2026-12-27 nach längerer Ruhe weg (`bwgtime.local` nicht auflösbar), nach Neustart wieder da. Vermutung: Energiesparen des Edimax-Sticks (RTL8188CUS). Maßnahme: `wifi.powersave = 2` (Installation, Abschnitt 3). Prüfen, ob die Verbindung über mehrere Stunden Ruhe hält. | Technik | Phase 4 |

@@ -91,6 +91,16 @@ sudo nmcli connection modify wlan2 connection.autoconnect-priority 10
 
 Das erste WLAN heißt meist `preconfigured` (Name in `nmcli connection show`).
 
+**Energiesparen des WLAN-Sticks abschalten** (Edimax EW-7811Un, siehe
+[Hardware](hardware.md)). Sonst kann die Verbindung nach längerer Ruhe
+wegbleiben, bis zum nächsten Neustart (O17):
+
+```sh
+printf '[connection]\nwifi.powersave = 2\n' | sudo tee /etc/NetworkManager/conf.d/wifi-powersave-off.conf
+sudo systemctl restart NetworkManager
+iw dev wlan0 get power_save               # expected: Power save: off
+```
+
 ## 4. Repository klonen (Deploy-Key)
 
 Das Repository ist privat (E24). Der Pi bekommt einen eigenen Schlüssel, der
