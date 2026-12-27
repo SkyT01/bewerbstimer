@@ -126,9 +126,10 @@ identisch bestätigt (2026-12-26).
 ebenfalls nicht übernommen. Nicht genutzt in V1.13, aber vorhanden:
 `special.wav` („Didi Special“, deaktiviert).
 
-Dateinamen ohne Umlaute und Leerzeichen. Abtastraten sind gemischt
-(11,025 / 44,1 / 48 kHz); entweder über `plughw` abspielen oder einheitlich auf
-44,1 kHz umwandeln.
+Dateinamen ohne Umlaute und Leerzeichen. **Alle Startbefehle mit 44,1 kHz**
+(erledigt 2026-12-27, Befehl und Begründung in
+[QUELLEN.md](../assets/audio/QUELLEN.md#einheitlich-441-khz)): erst umwandeln,
+dann zuschneiden.
 
 Startbefehle müssen mit dem letzten Wort enden (E14). Vor der Übernahme mit
 `tools/trim_start_sound.py` zuschneiden; welche alten Dateien das betrifft,

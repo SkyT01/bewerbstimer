@@ -35,9 +35,10 @@ Dokumentation mit **[geplant]** markiert.
   Design für den Einsatz im Freien), Kernlogik mit 70 Tests, App am Mac
   lauffähig (siehe [Entwicklung](docs/entwicklung.md), „App am Mac starten“).
   Offen:
-  1. Alte Startbefehle zuschneiden (BBL 2018, lakup 2017; Staffellauf 2012
-     prüfen) mit `tools/trim_start_sound.py`, siehe
-     [QUELLEN](assets/audio/QUELLEN.md); alle auf 44,1 kHz vereinheitlichen (O4).
+  1. ~~Alte Startbefehle übernehmen~~ Vorbereitet 2026-12-27: alle neun
+     Befehle mit 44,1 kHz, BBL 2018, lakup 2017 und Staffellauf 2012
+     zugeschnitten (siehe [QUELLEN](assets/audio/QUELLEN.md)). **Offen:**
+     Schnittpunkte dieser drei am Koffer anhören, Latenz neu messen (O4).
   2. ~~Erster Test der App am Koffer~~ Erledigt 2026-12-27: App läuft unter
      cage auf dem Pi 2B, Buzzer und Töne OK (siehe
      [Test am Koffer](docs/test-koffer-phase2.md)); CPU 40 % eines Kerns, 52 °C.

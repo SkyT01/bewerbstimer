@@ -215,9 +215,9 @@ Fehlerverhalten (die App bleibt immer bedienbar, keine Neustart-Schleife):
 
 Die Zeit startet am Ende der Startbefehl-Datei. Startbefehle werden deshalb
 vorab zugeschnitten (E14, `tools/trim_start_sound.py`, Details in
-[assets/audio/QUELLEN.md](../assets/audio/QUELLEN.md)). In der Vorlage sind
-nur die beiden zugeschnittenen Befehle aktiv, die sieben alten (E18) stehen
-auskommentiert bereit.
+[assets/audio/QUELLEN.md](../assets/audio/QUELLEN.md)). Alle neun
+Startbefehle (2 aktuelle, 7 aus V1.13, E18) liegen einheitlich mit 44,1 kHz
+vor, damit ein einziger Latenzwert für alle gilt (O4).
 
 ## 7. Datenablage
 

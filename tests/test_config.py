@@ -60,3 +60,16 @@ def test_deploy_config_template_loads_cleanly():
     cfg, notes = load(template)
     assert notes == []
     assert len(cfg.start_sounds) >= 2
+
+
+def test_template_start_sounds_exist_at_44k_with_icons():
+    import wave
+    from pathlib import Path
+    template = Path(__file__).resolve().parents[1] / "deploy" / "config.toml"
+    cfg, _ = load(template)
+    assert len(cfg.start_sounds) == 9          # 2 current + 7 from V1.13 (E18)
+    for s in cfg.start_sounds:
+        with wave.open(str(cfg.audio_dir / s.wav), "rb") as w:
+            assert w.getframerate() == 44100, s.wav     # one latency value for all (O4)
+            assert w.getsampwidth() == 2, s.wav
+        assert (cfg.img_dir / s.icon).is_file(), s.icon

@@ -38,40 +38,39 @@ name = "Staffel Start Aktiv (synchron)"
 wav = "4.3.038_AID_FLA_Bronze_Silber_Start_Aktiv_Staffel_synchron.wav"
 icon = "OOE_Staffel.png"
 
-# Older start commands from V1.13 (E18). Enable each one after it has been
-# trimmed and copied to assets/audio/ (see assets/audio/QUELLEN.md).
-#
-# [[start_sounds]]
-# name = "BBL Niedermayr 2018"
-# wav = "Angriffsbefehl_Loeschangriff_BBL_Niedermayr_2018_v02.wav"
-# icon = "OOE_klein.png"
-#
-# [[start_sounds]]
-# name = "OÖ"
-# wav = "Angriffsbefehl-OOE.wav"
-# icon = "OOE_small_alt.png"
-#
-# [[start_sounds]]
-# name = "LUX"
-# wav = "2016_Angriffsbefehl_LUX.wav"
-# icon = "LUX.png"
-#
-# [[start_sounds]]
-# name = "WKC"
-# wav = "Angriffsbefehl-WKC.wav"
-# icon = "NOE.png"
-#
-# [[start_sounds]]
-# name = "Lasberg 2016"
-# wav = "Angriff_Lasberg.wav"
-# icon = "Lasberg.png"
-#
-# [[start_sounds]]
-# name = "Lasberg 2017"
-# wav = "lakup-2017.wav"
-# icon = "Lasberg.png"
-#
-# [[start_sounds]]
-# name = "Staffellauf 2012"
-# wav = "Staffellauf_Start_Aktiv_2012.wav"
-# icon = "OOE_Staffel.png"
+# Start commands from V1.13 (E18), converted to 44.1 kHz and trimmed where
+# needed (assets/audio/QUELLEN.md).
+[[start_sounds]]
+name = "BBL Niedermayr 2018"
+wav = "Angriffsbefehl_Loeschangriff_BBL_Niedermayr_2018_v02.wav"
+icon = "OOE_klein.png"
+
+[[start_sounds]]
+name = "OÖ"
+wav = "Angriffsbefehl-OOE.wav"
+icon = "OOE_small_alt.png"
+
+[[start_sounds]]
+name = "LUX"
+wav = "2016_Angriffsbefehl_LUX.wav"
+icon = "LUX.png"
+
+[[start_sounds]]
+name = "WKC"
+wav = "Angriffsbefehl-WKC.wav"
+icon = "NOE.png"
+
+[[start_sounds]]
+name = "Lasberg 2016"
+wav = "Angriff_Lasberg.wav"
+icon = "Lasberg.png"
+
+[[start_sounds]]
+name = "Lasberg 2017"
+wav = "lakup-2017.wav"
+icon = "Lasberg.png"
+
+[[start_sounds]]
+name = "Staffellauf 2012"
+wav = "Staffellauf_Start_Aktiv_2012.wav"
+icon = "OOE_Staffel.png"

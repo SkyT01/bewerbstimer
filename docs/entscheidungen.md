@@ -33,7 +33,7 @@
 | O1 | ~~„Startton AUS“ übernehmen?~~ Erledigt: ja, siehe E16. | – | – |
 | O2 | ~~Mittelwert mit oder ohne Fehler-Läufe?~~ Erledigt: **mit**, siehe E17. | – | – |
 | O3 | Prellverhalten der echten Pilztaster messen (`buzzer_test.py`); Test vom 2026-12-27 nur mit Hand-Kurzschluss am Kofferport. Vorgeschlagene Entprellung siehe [Architektur](architektur.md#2-zustandsautomat). | Technik | sobald Taster verfügbar |
-| O4 | Ausgabelatenz für die Startzeit-Berechnung. Phase-1-Messung mit `aplay` (2026-12-27): Mehrzeit LFLB 118–124 ms (11,025 kHz), Staffel 50–56 ms (44,1 kHz), Schwankung ≤ 6 ms. Enthält Prozessstart und Puffer-Leeren, daher nur Obergrenze. Endwert mit der App messen (Phase 3/5); Startbefehle auf 44,1 kHz vereinheitlichen. | Technik | Phase 3 |
+| O4 | Ausgabelatenz für die Startzeit-Berechnung. Phase-1-Messung mit `aplay` (2026-12-27): Mehrzeit LFLB 118–124 ms (11,025 kHz), Staffel 50–56 ms (44,1 kHz), Schwankung ≤ 6 ms. Enthält Prozessstart und Puffer-Leeren, daher nur Obergrenze. Endwert mit der App messen (Phase 3/5). Startbefehle seit 2026-12-27 alle 44,1 kHz; Messung am Koffer mit `phase1/audio_test.py` wiederholen. | Technik | Phase 3 |
 | O5 | ~~Touch-Controller~~ Erledigt: `0eef:0005` „BYZHYYZHY By ZH851“, udev-Regel installiert, `LIBINPUT_IGNORE_DEVICE=1` gesetzt (2026-12-27). Funktionstest mit grafischer Oberfläche in Phase 3. | – | – |
 | O6 | ~~Panel meldet 1024x600 selbst?~~ Erledigt: nein (kein Hotplug/EDID), gelöst mit `video=HDMI-A-1:1024x600M@60D`, Bild am Panel geprüft (2026-12-27) | – | – |
 | O7 | Wie wurde V1.13 im Betrieb gestartet? Autostart startet die Node-Version, nicht Java. | Gruppe | Phase 1 |
