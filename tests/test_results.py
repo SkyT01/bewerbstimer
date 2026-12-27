@@ -1,7 +1,7 @@
 import pytest
 
 from zeitnehmung.results import (EV_DELETE, EV_PENALTY_OFF, EV_PENALTY_ON, EV_RUN, Event,
-                                 Practice, PracticeStore, StorageError, load_practice,
+                                 Practice, PracticeStore, StorageError, check_mount, load_practice,
                                  next_practice_number, parse_events, replay)
 
 
@@ -109,3 +109,20 @@ def test_storage_error_when_path_is_not_writable(tmp_path):
     store = PracticeStore(blocker, 1)
     with pytest.raises(StorageError):
         store.append(run(1, 38_000))
+
+
+def test_check_mount_disabled_when_not_configured():
+    assert check_mount("", ismount=lambda p: False) is None
+
+
+def test_check_mount_ok_when_mounted():
+    assert check_mount("/data", ismount=lambda p: p == "/data") is None
+
+
+def test_check_mount_warns_when_partition_missing():
+    msg = check_mount("/data", ismount=lambda p: False)
+    assert msg == "Datenpartition fehlt – Zeiten werden nicht dauerhaft gespeichert"
+
+
+def test_check_mount_real_directory_is_not_a_mount(tmp_path):
+    assert check_mount(str(tmp_path)) is not None

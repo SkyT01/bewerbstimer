@@ -24,6 +24,7 @@ better_than_mean = "anton.wav"
 
 [storage]
 data_dir = "/data/zeitnehmung"
+mount_point = "/data"     # data partition; banner if it is not mounted (O18)
 
 # [paths]
 # assets_dir = "/home/pi/zeitnehmung/assets"   # default: assets/ next to app/

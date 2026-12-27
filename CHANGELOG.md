@@ -33,6 +33,8 @@ unterscheiden.
   32-GB-Karte; Display nur mit `video=HDMI-A-1:1024x600M@60D`; Ton über
   `plughw:CARD=Headphones`; Touch `0eef:0005` per udev-Regel deaktiviert;
   Buzzer-Verkabelung bestätigt. Bluetooth-Stick entfernt.
+- Warnung „Datenpartition fehlt“, wenn `/data` nicht eingehängt ist
+  (`storage.mount_point`, O18).
 
 ### Entfernt
 - Knopf USB-EXPORT (E22): wurde nie gebraucht; die Zeiten bleiben auf der

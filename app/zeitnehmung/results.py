@@ -137,6 +137,18 @@ def next_practice_number(data_dir: Path) -> int:
     return max(numbers, default=0) + 1
 
 
+def check_mount(mount_point: str, ismount=os.path.ismount) -> Optional[str]:
+    """German notice if the data partition is configured but not mounted (O18).
+
+    Without it the times land on the root file system, which is a RAM overlay
+    once the system is read-only: they would be lost at power-off.
+    """
+    if not mount_point or ismount(mount_point):
+        return None
+    log.error("%s is not a mount point: data partition missing", mount_point)
+    return "Datenpartition fehlt – Zeiten werden nicht dauerhaft gespeichert"
+
+
 class PracticeStore:
     """Append-only CSV file for one practice. The file appears with the first event."""
 

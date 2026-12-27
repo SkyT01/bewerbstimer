@@ -43,6 +43,7 @@ class Audio:
 @dataclass
 class Storage:
     data_dir: str = "/data/zeitnehmung"
+    mount_point: str = ""   # if set: warn unless this is a mounted partition (O18)
 
 
 @dataclass

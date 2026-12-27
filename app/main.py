@@ -20,7 +20,7 @@ from PyQt5.QtWidgets import QApplication
 from zeitnehmung import __version__, config
 from zeitnehmung.gpio_input import BuzzerInput
 from zeitnehmung.rating import Rating
-from zeitnehmung.results import PracticeStore
+from zeitnehmung.results import PracticeStore, check_mount
 from zeitnehmung.run_controller import Kind
 from zeitnehmung.session import Session
 from zeitnehmung.sound import ProcessPlayer
@@ -109,6 +109,10 @@ def main(argv=None) -> int:
     cfg, notices = config.load(args.config)
     if args.data_dir:
         cfg.storage.data_dir = str(args.data_dir)
+        cfg.storage.mount_point = ""   # data elsewhere (development): no partition check
+    problem = check_mount(cfg.storage.mount_point)
+    if problem:
+        notices.append(problem)
     store = PracticeStore.open_new(Path(cfg.storage.data_dir))
     log.info("practice %d, data in %s", store.number, cfg.storage.data_dir)
 

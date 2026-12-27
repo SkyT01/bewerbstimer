@@ -201,7 +201,7 @@ Vorlage mit allen Werten und Kommentaren: [`deploy/config.toml`](../deploy/confi
 | `[rating]` | `threshold_default_s` (40), `threshold_min_s` (15), `threshold_max_s` (60), `margin_s` (3) |
 | `[gpio]` | `buzzer_bcm` (24) |
 | `[audio]` | `device` (`plughw:CARD=Headphones`), `good`, `bad`, `better_than_mean` |
-| `[storage]` | `data_dir` (`/data/zeitnehmung`), Kommandozeile `--data-dir` hat Vorrang |
+| `[storage]` | `data_dir` (`/data/zeitnehmung`), Kommandozeile `--data-dir` hat Vorrang; `mount_point` (leer, Vorlage `/data`): gelber Balken, wenn dort keine Partition eingehängt ist (O18; mit `--data-dir` aus) |
 | `[paths]` | `assets_dir` (Standard: `assets/` neben `app/`) |
 | `[[start_sounds]]` | je Befehl `name`, `wav`, `icon` |
 

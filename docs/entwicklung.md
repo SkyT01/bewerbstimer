@@ -43,14 +43,14 @@ python3 -m venv .venv
 python3 -m pytest -q tests                 # am Pi (python3-pytest aus apt)
 ```
 
-71 Tests (Stand 2026-12-27), am Mac ca. 2 s, am Pi 2B einige Sekunden.
+75 Tests (Stand 2026-12-27), am Mac ca. 2 s, am Pi 2B einige Sekunden.
 
 | Datei | Prüft |
 |---|---|
 | `test_run_controller.py` | gültiger Lauf, Mindestzeit (Grenze genau 10 s), Abbruch während des Befehls, Startton AUS, Knöpfe im falschen Zustand, Druck nach Befehlsende vor dem Timer, Abschneiden auf ms |
 | `test_debounce.py` | erste Flanke zählt, Prellen, langes Halten mit Flattern, `rearm_ms`; aufgezeichnete Flanken aus Phase 1 (`tests/data/`) |
 | `test_rating.py` | Grenzen `T − m`, `T + m`, Mittelwert, Listenfarbe bei `T` |
-| `test_results.py` | Bestzeit/Mittel mit Fehlern und Löschungen (E17), Lauf-Nummern, CSV schreiben/einlesen, abgerissene letzte Zeile, Übungsnummer mit Lücken (E20), Schreibfehler |
+| `test_results.py` | Bestzeit/Mittel mit Fehlern und Löschungen (E17), Lauf-Nummern, CSV schreiben/einlesen, abgerissene letzte Zeile, Übungsnummer mit Lücken (E20), Schreibfehler, Prüfung der Datenpartition (O18) |
 | `test_config.py` | fehlende/ungültige Datei, falsche Typen, unbekannte Werte, Bereiche, Startbefehle, Vorlage `deploy/config.toml` fehlerfrei |
 | `test_session.py` | ganzer Ablauf mit Tönen und Datei, Markierung des letzten Laufs (E21), Sperren während des Laufs, Neustart = neue Übung, fehlende WAVs, Speicherfehler, Audio-Latenz |
 | `test_sound.py` | WAV-Dauer, unlesbare Dateien, Einsammeln beendeter Ton-Prozesse |
