@@ -242,6 +242,8 @@ journalctl -b -t zeitnehmung --no-pager | grep -E "INFO zeitnehmung|WARNING|ERRO
 ```
 
 Erwartet: `buzzer on BCM 24`, keine Warnungen, kein gelber Balken in der App.
+Harmlos und immer da: zwei `[ERROR]`-Zeilen zu `Xwayland` (cage findet kein
+X11; die App braucht es nicht).
 
 `deploy/install.sh` kann beliebig oft laufen (auch für Updates) und:
 
