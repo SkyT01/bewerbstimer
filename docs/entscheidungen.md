@@ -28,27 +28,36 @@
 | E22 | 2026-12-27 | **Kein USB-Export** in der App (am 2026-12-27 kurz gebaut und wieder entfernt). Die Zeiten bleiben als CSV auf der SD-Karte; bei Bedarf holt die Technik sie per SSH (`scp`, siehe Wartung). | In 15 Jahren Übungsbetrieb wurden die Zeiten nie exportiert; der Knopf rechtfertigt keinen Platz in der Fußleiste |
 | E23 | 2026-12-27 | **Kiosk-Betrieb**: eigener Benutzer `timer` (normaler Benutzer ohne Login-Shell und Passwort), App in `/opt/zeitnehmung`, Daten in `/data/zeitnehmung`, Dienst `zeitnehmung.service` mit `Restart=always`. | App-Dateien für den Kiosk-Benutzer nur lesbar; Neustart nach Absturz ohne Eingriff |
 | E24 | 2026-12-27 | **Repository `github.com/SkyT01/bewerbstimer`, privat**, mit Startbefehlen und Wappen. Am 2026-12-27 kurz öffentlich, danach auf privat gestellt. Der Pi liest mit einem Deploy-Key (SSH, nur Lesen, nur dieses Repository). Code und Doku stehen unter MIT-Lizenz (`LICENSE`), die Assets nicht. Commits mit `stefanroebl@gmail.com`. | Assets von Dritten dürfen nicht öffentlich weitergegeben werden (siehe Rechte im README); Deploy-Key hängt nicht am persönlichen Konto |
+| E25 | 2026-12-27 | **Übergabe = nur der Koffer, so wie er ist** (mit Übergabe-Faltblatt). Keine SD-Karten, Images oder Backups. Aktuelles System und Archiv des Java-Altsystems V1.13 (`legacy/`) liegen im Repository; SD-Images auf dem OneDrive der Feuerwehr Rainbach (O11). | Alles Nötige ist im Repository reproduzierbar; nichts muss physisch mitgegeben und gepflegt werden |
 
 ## Offene Punkte
 
 | Nr. | Frage | Wer | Wann |
 |---|---|---|---|
-| O1 | ~~„Startton AUS“ übernehmen?~~ Erledigt: ja, siehe E16. | – | – |
-| O2 | ~~Mittelwert mit oder ohne Fehler-Läufe?~~ Erledigt: **mit**, siehe E17. | – | – |
-| O3 | Prellverhalten der echten Buzzer messen (`buzzer_test.py`); Test vom 2026-12-27 nur mit Hand-Kurzschluss am Kofferport. Vorgeschlagene Entprellung siehe [Architektur](architektur.md#2-zustandsautomat). | Technik | sobald Taster verfügbar |
-| O4 | Ausgabelatenz für die Startzeit-Berechnung. **Stand 2026-12-27: `audio_latency_ms = 30`.** Zweite Messung mit `phase1/audio_test.py` (alle Dateien 44,1 kHz): Mehrzeit je Datei 41–156 ms, innerhalb einer Datei stabil. Die Unterschiede erklärt die Wiedergabe in 125-ms-Blöcken (ALSA-Periode): `aplay` füllt den letzten Block mit Stille und endet erst danach. Abzüglich dieser Auffüllung bleiben bei allen Dateien 31,5 ms ± 8 ms (Prozessstart + Puffer). Die App nutzt das Prozessende nicht, daher gilt der Grundwert. Auch die Phase-1-Werte (LFLB 118 ms) waren größtenteils Auffüllung. Periode mit `aplay -v` bestätigt (2026-12-27): `period_size` 5512 Frames = 124,988 ms, `buffer_size` 22050 (500 ms). Offen nur noch: optional akustisch nachmessen (Phase 5). | Technik | Phase 5 |
-| O5 | ~~Touch-Controller~~ Erledigt: `0eef:0005` „BYZHYYZHY By ZH851“, udev-Regel installiert, `LIBINPUT_IGNORE_DEVICE=1` gesetzt (2026-12-27). Funktionstest mit der App unter cage bestanden: Berührung ohne Wirkung (2026-12-27). | – | – |
-| O6 | ~~Panel meldet 1024x600 selbst?~~ Erledigt: nein (kein Hotplug/EDID), gelöst mit `video=HDMI-A-1:1024x600M@60D`, Bild am Panel geprüft (2026-12-27) | – | – |
-| O7 | Wie wurde V1.13 im Betrieb gestartet? Autostart startet die Node-Version, nicht Java. | Gruppe | Phase 1 |
-| O8 | Erledigt 2026-12-27 (Fotos, Schema, Verdrahtungsplan in hardware.md): Lautsprecher Anker analog (Micro-USB = Audio und Laden), Powerbank + Micro-USB-Ladegerät, 2 Hirschmann-Buchsen parallel, Kontakt 1+2. Masse: einer der GND-Pins (welcher unbekannt, egal). Offen nur: welcher der Kontakte 1/2 Signal ist (für einfachen Taster egal) | Technik | Phase 1 |
-| O9 | ~~Welche alten Startbefehle?~~ Erledigt: alle, siehe E18. | – | – |
-| O10 | ~~GitHub-Konto~~ Repository `SkyT01/bewerbstimer` (E24). Offen: weitere Admins der Gruppe | Gruppe | vor Übergabe |
-| O11 | Ablageort für SD-Images (Cloud-Ordner der Gruppe?) | Gruppe | vor Übergabe |
-| O12 | ~~Uhrzeit benötigt?~~ Erledigt: nein, siehe E19. | – | – |
-| O13 | ~~Schnittpunkte der neuen Startbefehle anhören~~ Erledigt: enden genau mit dem letzten Wort (am Koffer geprüft, 2026-12-27). | – | – |
-| O14 | Gibt es den Staffel-Startbefehl als Original-WAV? (derzeit aus MP3 umgewandelt) | Gruppe | vor Phase 2 |
-| O15 | ~~Targus-Bluetooth-Stick: wofür?~~ Erledigt, siehe E15. | – | – |
-| O16 | ~~Was passiert nach einem Neustart?~~ Erledigt: neue Übung, siehe E20. | – | – |
-| O17 | WLAN war am 2026-12-27 nach längerer Ruhe weg (`bwgtime.local` nicht auflösbar), nach Neustart wieder da. Vermutung: Energiesparen des Edimax-Sticks (RTL8188CUS). Maßnahme: `wifi.powersave = 2` (Installation, Abschnitt 3). Prüfen, ob die Verbindung über mehrere Stunden Ruhe hält. | Technik | Phase 4 |
-| O18 | App soll warnen, wenn `/data` nicht eingehängt ist (Datenpartition fehlt oder defekt, `nofail` in `/etc/fstab`): dann landen die Zeiten im Overlay (RAM) und sind nach dem Ausschalten weg. **Erledigt 2026-12-27** (`storage.mount_point`, gelber Balken „Datenpartition fehlt“); am Koffer getestet: Balken erscheint bei ausgehängtem `/data` und verschwindet nach dem Einhängen. Erweitert nach dem Overlay-Test: warnt auch, wenn `/data` ein Overlay oder tmpfs ist („Datenpartition nur im Arbeitsspeicher“), siehe O19. | Entwicklung | Phase 4 |
-| O19 | Overlay (`raspi-config`, overlayroot) legte am 2026-12-27 auch über `/data` ein RAM-Overlay (Standard `recurse=1`): Zeiten wären nach dem Ausschalten weg. Lösung: `overlayroot=tmpfs:recurse=0` in `cmdline.txt`, dann `/data` direkt ext4 rw. Behoben, geprüft (`/data` = `/dev/mmcblk0p3` ext4 rw). Ein- und Ausschalten nur noch mit `deploy/overlay.sh`. Stromausfall-Test am 2026-12-27 bestanden. Erledigt. | Technik | Phase 4 |
+| O3 | Prellverhalten der echten Buzzer messen (`phase1/buzzer_test.py`); Test vom 2026-12-27 nur mit Hand-Kurzschluss an der Seitenplatte. Vorgeschlagene Entprellung siehe [Architektur](architektur.md#2-zustandsautomat). | Technik | sobald Buzzer verfügbar |
+| O10 | Weitere Admins der Gruppe für das Repository `SkyT01/bewerbstimer` (E24). | Gruppe | vor Übergabe |
+
+Außerdem offen: Wartungskonsole Strg+Alt+F2 (B11 in
+[Test Phase 3](test-koffer-phase3.md)).
+
+## Erledigte Punkte
+
+| Nr. | Frage und Ergebnis |
+|---|---|
+| O1 | „Startton AUS“ übernehmen? Ja, siehe E16. |
+| O2 | Mittelwert mit oder ohne Fehler-Läufe? **Mit**, siehe E17. |
+| O4 | Ausgabelatenz für die Startzeit-Berechnung: **`audio_latency_ms = 30`** (2026-12-27). Messung mit `phase1/audio_test.py` (alle Dateien 44,1 kHz): Mehrzeit je Datei 41–156 ms, innerhalb einer Datei stabil. Die Unterschiede erklärt die Wiedergabe in 125-ms-Blöcken (ALSA-Periode, `period_size` 5512 Frames, mit `aplay -v` bestätigt): `aplay` füllt den letzten Block mit Stille. Abzüglich dieser Auffüllung bleiben 31,5 ms ± 8 ms (Prozessstart + Puffer). Optional: akustisch nachmessen beim Praxistest. |
+| O5 | Touch-Controller: `0eef:0005` „BYZHYYZHY By ZH851“, per udev-Regel ignoriert, am Koffer geprüft (2026-12-27). |
+| O6 | Panel meldet 1024x600 nicht selbst (kein Hotplug/EDID), gelöst mit `video=HDMI-A-1:1024x600M@60D` (2026-12-27). |
+| O7 | Start von V1.13 im Betrieb: über ein **Skript am Desktop** (Angabe Besitzer 2026-12-27). |
+| O8 | Hardware dokumentiert (2026-12-27, Fotos, Schema, Verdrahtungsplan in [Hardware](hardware.md)): Lautsprecher Anker analog (Micro-USB = Audio und Laden), Powerbank + Micro-USB-Ladegerät, 2 Hirschmann-Buchsen parallel, Kontakt 1 + 2. Masse: einer der GND-Pins. Welcher der Kontakte 1/2 das Signal ist, ist für einen einfachen Taster egal. |
+| O9 | Welche alten Startbefehle? Alle, siehe E18. |
+| O11 | Ablageort für SD-Images: **OneDrive der Feuerwehr Rainbach** (Angabe Besitzer 2026-12-27). |
+| O12 | Uhrzeit benötigt? Nein, siehe E19. |
+| O13 | Schnittpunkte der neuen Startbefehle: enden genau mit dem letzten Wort (am Koffer geprüft, 2026-12-27). |
+| O14 | Staffel-Startbefehl als Original-WAV? **Nein**, es bleibt die aus MP3 umgewandelte Datei (2026-12-27). |
+| O15 | Targus-Bluetooth-Stick: entfernt, siehe E15. |
+| O16 | Was passiert nach einem Neustart? Neue Übung, siehe E20. |
+| O17 | WLAN war nach längerer Ruhe weg. Maßnahme `wifi.powersave = 2` (Installation, Abschnitt 3); Verbindung hält seither (Angabe Besitzer 2026-12-27). |
+| O18 | App warnt, wenn `/data` fehlt oder nur im Arbeitsspeicher liegt (gelber Balken „Datenpartition fehlt“ bzw. „… nur im Arbeitsspeicher“), am Koffer getestet (2026-12-27). |
+| O19 | `raspi-config` legte auch über `/data` ein RAM-Overlay (`recurse=1`). Gelöst mit `overlayroot=tmpfs:recurse=0`, Ein/Aus nur mit `deploy/overlay.sh`. Stromausfall-Test bestanden (2026-12-27). |

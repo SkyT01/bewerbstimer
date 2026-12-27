@@ -32,7 +32,7 @@ shasum -a 256 bwgtime_JJJJ-MM-TT.img > bwgtime_JJJJ-MM-TT.img.sha256
 
 **Achtung:** Disk-Nummer genau prüfen (Größe ca. 32 GB). Ein falsches `if=`
 oder `of=` überschreibt die Mac-Festplatte. Image nicht ins Repository,
-sondern auf ein externes Laufwerk (O11).
+sondern auf das OneDrive der Feuerwehr Rainbach (O11).
 
 ## 1. Betriebssystem schreiben (Mac)
 

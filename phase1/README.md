@@ -126,4 +126,4 @@ In [docs/hardware.md](../docs/hardware.md) und
 | Touch-Controller: Name, Vendor:Product | „BYZHYYZHY By ZH851“, `0eef:0005`, Touchscreen |
 | Maus funktioniert nach Touch-Regel | Touch von libinput ignoriert, Maus (Logitech RX 250) gelistet |
 | Neustart: Display und Touch-Regel bleiben | OK (2026-12-27): `LIBINPUT_IGNORE_DEVICE=1` am Touch nach Neustart |
-| Start des Altsystems im Betrieb (O7) | offen |
+| Start des Altsystems im Betrieb (O7) | per Skript `start_JAVA.sh` am Desktop, siehe [legacy/](../legacy/README.md) |

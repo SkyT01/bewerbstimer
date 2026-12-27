@@ -41,8 +41,8 @@ Hinweise:
   V1.13 (gleiche PCM-Daten). Diese alte Datei war nicht zugeschnitten
   (0,5–0,65 s Nachhall); im Altsystem startete die Zeit bei diesem Befehl
   also entsprechend später.
-- Die Staffel-Datei gab es nur als MP3. Falls ein Original-WAV verfügbar ist,
-  dieses verwenden und neu zuschneiden (O14).
+- Die Staffel-Datei gibt es nur als MP3, ein Original-WAV existiert nicht
+  (O14).
 
 ## Prüfsummen (SHA-256)
 

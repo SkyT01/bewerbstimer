@@ -3,8 +3,8 @@
 ## SD-Karte sichern und wiederherstellen
 
 Ein vollständiges Image der SD-Karte ist die schnellste Wiederherstellung.
-Images gehören **nicht** ins Git-Repository (mehrere GB), sondern auf ein
-externes Laufwerk oder einen Cloud-Ordner der Gruppe.
+Images gehören **nicht** ins Git-Repository (mehrere GB), sondern auf das
+**OneDrive der Feuerwehr Rainbach** (O11).
 
 ### Image erstellen (Mac)
 
@@ -33,7 +33,8 @@ shasum -a 256 -c zeitnehmung_JJJJ-MM-TT.img.sha256
 |---|---|---|
 | `raspi_backup_2026-12-26.img` (7,9 GB) | Altsystem V1.13, Raspbian 8 | `aaeeab5857166dc6c7e871ea59d55ce9d505b8377c89a9794cf47643fe22201f` |
 
-Ablageort: **[eintragen]** (derzeit lokal auf dem Mac des Entwicklers).
+Ablageort: OneDrive der Feuerwehr Rainbach (O11). Das Programm des
+Altsystems liegt zusätzlich im Repository unter [`legacy/`](../legacy/README.md).
 
 ## Zeiten sichern
 
@@ -100,7 +101,7 @@ Etwa einmal pro Saison, vor dem ersten Training:
 4. Kurztest: Lauf mit Buzzer, Ton, Maus.
 5. Overlay aktivieren: `sudo ./deploy/overlay.sh on`, Neustart, danach
    `sudo ./deploy/overlay.sh status` prüfen.
-6. Neues Image als Ersatzkarte erstellen.
+6. Neues Image erstellen und auf dem OneDrive ablegen.
 
 ## Logs ansehen
 

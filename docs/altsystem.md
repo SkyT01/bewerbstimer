@@ -54,7 +54,8 @@ schließen, `start_JAVA.sh` am Desktop ausführen.
 
 ## 4. Quellcode V1.13
 
-Ordner `/home/pi/pywork/JAVA/Timer_V1.13` (Java Swing):
+Ordner `/home/pi/pywork/JAVA/Timer_V1.13` (Java Swing), archiviert im
+Repository unter [`legacy/Timer_V1.13`](../legacy/README.md):
 
 | Datei | Inhalt |
 |---|---|
