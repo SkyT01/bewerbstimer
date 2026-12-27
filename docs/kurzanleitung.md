@@ -51,7 +51,8 @@ USB-Stecker von der Powerbank abziehen, Lautsprecher ausschalten (Ton beim
 Ausschalten ist normal). Die Zeiten sind dann schon gespeichert.
 
 Etwa alle 3–4 Übungen Powerbank **und** Lautsprecher mit dem
-Micro-USB-Netzteil laden.
+Micro-USB-Netzteil laden. Lautsprecher: Audiokabel ab, Netzteil an, danach
+Audiokabel wieder anstecken.
 
 ## Wenn etwas nicht geht
 
@@ -59,7 +60,7 @@ Micro-USB-Netzteil laden.
 |---|---|
 | Bildschirm schwarz | Powerbank geladen? Stecker prüfen, HDMI-Kabel prüfen, 1 Minute warten |
 | Gelbe Leiste oben | Text lesen; „Buzzer nicht verfügbar“: Stecker prüfen, START/STOP am Bildschirm geht immer; „Datenpartition fehlt“ oder „… nur im Arbeitsspeicher“: Zeitnahme geht, Zeiten werden aber nicht gespeichert – Technik verständigen |
-| Kein Ton | Lautsprecher eingeschaltet (leichtes Rauschen)? Akku leer → laden. Kabel und Lautstärke prüfen |
+| Kein Ton | Lautsprecher eingeschaltet (leichtes Rauschen)? Audiokabel am Lautsprecher angesteckt? Akku leer → laden. Lautstärke prüfen |
 | Buzzer reagiert nicht | Buzzer-Stecker prüfen; START/STOP am Bildschirm geht immer |
 | App hängt | USB-Stecker an der Powerbank abziehen, 5 s warten, wieder anstecken |
 

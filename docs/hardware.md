@@ -17,10 +17,10 @@ hier nachzutragen.
 | WLAN | **Edimax EW-7811Un** (Realtek RTL8188CUS, USB `7392:7811`). Der Pi 2B hat kein eingebautes WLAN. Für Wartung per SSH, im Training nicht nötig. Funktioniert mit Trixie ohne Zusatztreiber. | `lsusb`, 2026-12-27 |
 | Bluetooth | Targus USB-Bluetooth-Stick, **am 2026-12-27 entfernt** (nicht benötigt, E15) | Angabe Besitzer |
 | Stromversorgung | **Powerbank „stay mobile“** im Koffer. Oberer USB-A-Ausgang → Micro-USB am Pi; unterer Ausgang nicht mehr genutzt. Ein = Stecker anstecken, Aus = Stecker abziehen. | Fotos, Angabe Besitzer 2026-12-27 |
-| Ladegerät | **Micro-USB-Netzteil** (nicht im Koffer verbaut) zum Laden der Powerbank, etwa alle 3–4 Übungen; dabei auch den Lautsprecher laden. | Angabe Besitzer 2026-12-27 |
+| Ladegerät | **Micro-USB-Netzteil** (nicht im Koffer verbaut) zum Laden der Powerbank, etwa alle 3–4 Übungen; dabei auch den Lautsprecher laden (Audiokabel am Lautsprecher abstecken, Netzteil anstecken, danach Audiokabel wieder anstecken). | Angabe Besitzer 2026-12-27 |
 | LAN-Kabel | Liegt im Deckel, nur für die Wartung. | Angabe Besitzer 2026-12-27 |
 | SD-Karte | Altsystem: 8 GB (Image 7,9 GB). Neu: neue Markenkarte, mind. 16 GB | Backup |
-| Buzzer-Buchsen | Seitenplatte mit **2 Buchsen à 3 Kontakte**, parallel geschaltet. Ansicht von außen: Taster verbindet die **linken zwei** Kontakte, der rechte ist frei. Steckertyp **[prüfen]**. Siehe Abschnitt 3. | Fotos, Angabe Besitzer 2026-12-27 |
+| Buzzer-Buchsen | Seitenplatte mit **2 Buchsen à 3 Kontakte**, parallel geschaltet. Ansicht von außen: Taster verbindet die **linken zwei** Kontakte, der rechte ist frei. Steckertyp: **Hirschmann**, 3-polig. Siehe Abschnitt 3. | Fotos, Angabe Besitzer 2026-12-27 |
 
 ### Fotos (Stand 2026-12-27)
 
@@ -61,7 +61,7 @@ Ansicht der 40-poligen Stiftleiste, Pin 1 an der Ecke beim SD-Karten-Slot:
         BCM 27 (13) (14) GND
         BCM 22 (15) (16) BCM 23
            3V3 (17) (18) BCM 24   <== Start-Buzzer
-        BCM 10 (19) (20) GND      <== Masse (naheliegend, [prüfen])
+        BCM 10 (19) (20) GND      (Masse: einer der GND-Pins, siehe unten)
          BCM 9 (21) (22) BCM 25
         BCM 11 (23) (24) BCM 8
            GND (25) (26) BCM 7
@@ -71,7 +71,7 @@ Ansicht der 40-poligen Stiftleiste, Pin 1 an der Ecke beim SD-Karten-Slot:
 | Funktion | Pin | BCM | wiringPi (alt) | Richtung | Status |
 |---|---|---|---|---|---|
 | **Start-Buzzer** | 18 | 24 | 5 | Eingang, Pull-up, aktiv LOW | **genutzt, bestätigt** |
-| Masse Buzzer | 20? | – | – | – | **[prüfen]** |
+| Masse Buzzer | einer der GND-Pins (6, 9, 14, 20, 25, 30, 34, 39) | – | – | – | welcher, ist unbekannt; alle GND sind im Pi verbunden, daher egal |
 | Wand links (GEMEINDE) | 16 | 23 | 4 | Eingang | nicht mehr genutzt |
 | Wand rechts (GEMEINDE) | 22 | 25 | 6 | Eingang | nicht mehr genutzt |
 | Lampe links (GEMEINDE) | 13 | 27 | 2 | Ausgang | nicht mehr genutzt |
@@ -85,7 +85,7 @@ Software nutzt ausschließlich **BCM-Nummern**.
 
 ![Verdrahtungsplan Start-Buzzer](img/verdrahtung_buzzer.svg)
 
-- Weg: GPIO Pin 18 (BCM 24) und Masse → Flachbandkabel durch den Kofferboden
+- Weg: GPIO Pin 18 (BCM 24) und Masse (einer der GND-Pins) → Flachbandkabel durch den Kofferboden
   → Seitenplatte → Buchse A und Buchse B (parallel) → Pilztaster.
 - Buchse (Ansicht von außen, Kontakte von links 1–2–3): Taster gedrückt =
   **Kontakt 1 und 2 verbunden** (Angabe Besitzer 2026-12-27). Kontakt 3 frei.
@@ -94,7 +94,7 @@ Software nutzt ausschließlich **BCM-Nummern**.
 - Beide Buchsen wirken gleich: ein Druck auf einen der beiden Taster startet
   bzw. stoppt. Zwei Taster gleichzeitig gedrückt = ein Signal.
 - Stecker für einen neuen Pilztaster: Schließer an Kontakt 1 und 2 des
-  passenden 3-poligen Steckers, Kontakt 3 frei lassen.
+  3-poligen Hirschmann-Steckers, Kontakt 3 frei lassen.
 - Nicht gedrückt: Pin liest HIGH (Pull-up). Gedrückt: LOW.
 - Keine externe Spannung anlegen. Die GPIOs vertragen **nur 3,3 V**, 5 V
   zerstört den Pi.
@@ -160,7 +160,9 @@ WLAN: Bei Verbindungsabbrüchen Energiesparen abschalten
   Bildschirm, Maus und WLAN hängen am Pi. Der Lautsprecher hat einen eigenen
   Akku.
 - **Laden:** etwa alle 3–4 Übungen die Powerbank mit dem Micro-USB-Netzteil
-  laden, dabei auch den Lautsprecher laden.
+  laden, dabei auch den Lautsprecher laden. Der Lautsprecher hat nur eine
+  Micro-USB-Buchse für Audio und Laden: Audiokabel ab, Netzteil an, danach
+  Audiokabel wieder anstecken.
 - Der Pi 2B braucht ca. 1–2 W, mit Bildschirm über USB entsprechend mehr.
   Altsystem setzte `max_usb_current=1` (mehr Strom für USB-Geräte).
 - Übertaktung im Altsystem (`arm_freq=1000`, `over_voltage=2`) wird im neuen
@@ -177,7 +179,7 @@ WLAN: Bei Verbindungsabbrüchen Energiesparen abschalten
 | SD-Karte | beliebige Markenkarte ≥ 16 GB (A1/A2) | Image aus Backup aufspielen, siehe [Wartung](wartung.md) |
 | Powerbank | beliebige Powerbank mit USB-A-Ausgang 5 V / mind. 2 A | Ladestand reicht laut Besitzer für 3–4 Übungen |
 | Micro-USB-Netzteil (Laden) | beliebiges Micro-USB-Netzteil 5 V / 2 A | auch direkt am Pi nutzbar, falls die Powerbank ausfällt |
-| Buzzer | beliebiger Schließer-Taster | an Kontakt 1 und 2 eines passenden 3-poligen Steckers |
+| Buzzer | beliebiger Schließer-Taster | an Kontakt 1 und 2 eines 3-poligen Hirschmann-Steckers |
 | Maus | beliebige USB-Maus | |
 
 Ein Raspberry Pi 4/5 passt **nicht** ohne Umbau (Micro-HDMI, USB-C, anderes

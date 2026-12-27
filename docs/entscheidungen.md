@@ -40,7 +40,7 @@
 | O5 | ~~Touch-Controller~~ Erledigt: `0eef:0005` „BYZHYYZHY By ZH851“, udev-Regel installiert, `LIBINPUT_IGNORE_DEVICE=1` gesetzt (2026-12-27). Funktionstest mit der App unter cage bestanden: Berührung ohne Wirkung (2026-12-27). | – | – |
 | O6 | ~~Panel meldet 1024x600 selbst?~~ Erledigt: nein (kein Hotplug/EDID), gelöst mit `video=HDMI-A-1:1024x600M@60D`, Bild am Panel geprüft (2026-12-27) | – | – |
 | O7 | Wie wurde V1.13 im Betrieb gestartet? Autostart startet die Node-Version, nicht Java. | Gruppe | Phase 1 |
-| O8 | Teilweise erledigt 2026-12-27 (Fotos, Schema, Verdrahtungsplan in hardware.md): Lautsprecher Anker analog, Powerbank + Micro-USB-Ladegerät, 2 Buchsen parallel, Kontakt 1+2. Offen: Masse-Pin an der GPIO-Leiste (Pin 20?), Steckertyp, welcher Kontakt Signal/Masse ist | Technik | Phase 1 |
+| O8 | Erledigt 2026-12-27 (Fotos, Schema, Verdrahtungsplan in hardware.md): Lautsprecher Anker analog (Micro-USB = Audio und Laden), Powerbank + Micro-USB-Ladegerät, 2 Hirschmann-Buchsen parallel, Kontakt 1+2. Masse: einer der GND-Pins (welcher unbekannt, egal). Offen nur: welcher der Kontakte 1/2 Signal ist (für einfachen Taster egal) | Technik | Phase 1 |
 | O9 | ~~Welche alten Startbefehle?~~ Erledigt: alle, siehe E18. | – | – |
 | O10 | ~~GitHub-Konto~~ Repository `SkyT01/bewerbstimer` (E24). Offen: weitere Admins der Gruppe | Gruppe | vor Übergabe |
 | O11 | Ablageort für SD-Images (Cloud-Ordner der Gruppe?) | Gruppe | vor Übergabe |

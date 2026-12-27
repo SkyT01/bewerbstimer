@@ -149,4 +149,9 @@ Ausschalten konnte die SD-Karte beschädigen, Zeiten gingen verloren.
 ## 9. Laden
 
 Etwa alle 3–4 Übungen die **Powerbank** mit dem Micro-USB-Netzteil laden und
-dabei auch den **Lautsprecher** laden (eigener Akku).
+dabei auch den **Lautsprecher** laden (eigener Akku):
+
+1. Audiokabel am Lautsprecher abstecken (Micro-USB-Buchse).
+2. Netzteil an dieselbe Buchse anstecken und laden.
+3. Danach das Audiokabel **wieder anstecken**, sonst kein Ton bei der nächsten
+   Übung.
