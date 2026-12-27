@@ -26,6 +26,10 @@ UtmpMode=user
 WorkingDirectory=/opt/zeitnehmung
 Environment=ZEITNEHMUNG_CONFIG=/etc/zeitnehmung/config.toml
 Environment=PYTHONDONTWRITEBYTECODE=1
+# lgpio (gpiozero) creates notification pipes in its working directory, and
+# /opt/zeitnehmung is read-only for timer: give it /run/zeitnehmung instead.
+RuntimeDirectory=zeitnehmung
+Environment=LG_WD=/run/zeitnehmung
 ExecStart=/usr/bin/cage -s -- /usr/bin/python3 /opt/zeitnehmung/app/main.py --kiosk
 Restart=always
 RestartSec=2
