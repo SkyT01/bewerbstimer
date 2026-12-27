@@ -11,17 +11,41 @@ hier nachzutragen.
 | Rechner | Raspberry Pi 2 Model B Rev 1.1 (ARMv7, 4 Kerne, 1 GB RAM) | Boot-Log |
 | Bildschirm | 7" HDMI, 1024x600, mit USB-Touch (Touch wird nicht genutzt) | `config.txt`, Treiberpaket 2015 |
 | Ton | Pi-Analogausgang (3,5-mm-Klinke) → Lautsprecher im Koffer. ALSA-Gerät `plughw:CARD=Headphones` (card 0), Regler `PCM`, 90 % (−6,6 dB) klar und ausreichend laut (Test 2026-12-27) | `dtparam=audio=on`, `aplay -l` |
-| Lautsprecher | Typ, aktiv/passiv, eigene Stromversorgung **[prüfen]** | – |
-| Start-Buzzer | Pilztaster (Mushroom-Button), Schließer gegen Masse, am Kofferport → Pin 18 (BCM 24). Taster selbst derzeit nicht verfügbar. | Code V1.13, Angabe Besitzer |
+| Lautsprecher | **Anker**-Würfel (vermutlich „Anker A7910“, war im Altsystem per Bluetooth gekoppelt), aktiv, eigener Akku. Ein/Aus: kleiner Taster seitlich. Angeschlossen per Kabel Klinke 3,5 mm (Pi) → Micro-USB (Lautsprecher); die Micro-USB-Buchse dient als Analog-Eingang, Bluetooth wird nicht genutzt. Eingeschaltet nur leichtes Rauschen, Ton nur beim Ausschalten. | Fotos, Angabe Besitzer 2026-12-27 |
+| Start-Buzzer | Pilztaster (Mushroom-Button), Schließer, an Buchse A oder B der Seitenplatte → Pin 18 (BCM 24). Taster selbst derzeit nicht verfügbar. | Code V1.13, Angabe Besitzer |
 | Maus | Logitech RX 250 Optical Mouse (USB `046d:c050`) | `lsusb`, 2026-12-27 |
 | WLAN | **Edimax EW-7811Un** (Realtek RTL8188CUS, USB `7392:7811`). Der Pi 2B hat kein eingebautes WLAN. Für Wartung per SSH, im Training nicht nötig. Funktioniert mit Trixie ohne Zusatztreiber. | `lsusb`, 2026-12-27 |
 | Bluetooth | Targus USB-Bluetooth-Stick, **am 2026-12-27 entfernt** (nicht benötigt, E15) | Angabe Besitzer |
-| Netzteil | Micro-USB, mind. 5 V / 2 A empfohlen; vorhandenes Modell **[prüfen]** | – |
+| Stromversorgung | **Powerbank „stay mobile“** im Koffer. Oberer USB-A-Ausgang → Micro-USB am Pi; unterer Ausgang nicht mehr genutzt. Ein = Stecker anstecken, Aus = Stecker abziehen. | Fotos, Angabe Besitzer 2026-12-27 |
+| Ladegerät | **Micro-USB-Netzteil** (nicht im Koffer verbaut) zum Laden der Powerbank, etwa alle 3–4 Übungen; dabei auch den Lautsprecher laden. | Angabe Besitzer 2026-12-27 |
+| LAN-Kabel | Liegt im Deckel, nur für die Wartung. | Angabe Besitzer 2026-12-27 |
 | SD-Karte | Altsystem: 8 GB (Image 7,9 GB). Neu: neue Markenkarte, mind. 16 GB | Backup |
-| Kabel/Stecker | Buzzer-Stecker am Koffer: Typ und Belegung **[prüfen]** | – |
+| Buzzer-Buchsen | Seitenplatte mit **2 Buchsen à 3 Kontakte**, parallel geschaltet. Ansicht von außen: Taster verbindet die **linken zwei** Kontakte, der rechte ist frei. Steckertyp **[prüfen]**. Siehe Abschnitt 3. | Fotos, Angabe Besitzer 2026-12-27 |
 
-Ein Foto vom Kofferinneren mit beschrifteten Komponenten gehört hierher
-**[prüfen]**: `docs/img/koffer_innen.jpg`.
+### Fotos (Stand 2026-12-27)
+
+| | |
+|---|---|
+| ![Koffer geschlossen](img/koffer_aussen.jpg) | ![Seitenplatte mit Buzzer-Buchsen](img/koffer_buchsen.jpg) |
+| Koffer geschlossen | Seitenplatte mit Buchse A (links) und B (rechts) |
+| ![Kofferinneres](img/koffer_innen.jpg) | ![Koffer offen im Betrieb](img/koffer_offen.jpg) |
+| Unterteil: Maus, Lautsprecher, Pi, Powerbank | Im Betrieb: Bildschirm und LAN-Kabel im Deckel |
+
+### Übersicht
+
+![Schema: Komponenten und Verbindungen](img/schema_uebersicht.svg)
+
+| Nr. | Komponente | Verbindung | Erklärung |
+|---|---|---|---|
+| ① | Powerbank | oberer USB-A → Micro-USB am Pi | Einzige Stromquelle im Betrieb. Stecker abziehen = Pi aus (sicher, System schreibgeschützt). |
+| ② | Raspberry Pi 2B | – | Rechner mit SD-Karte. Versorgt Bildschirm, Maus und WLAN-Stick über USB. |
+| – | Bildschirm 7" (Deckel) | HDMI (Bild) + USB vom Pi (Strom und Touch) | Touch wird per udev-Regel ignoriert, das USB-Kabel ist trotzdem nötig (Strom). |
+| ③ | Lautsprecher Anker | Klinke 3,5 mm am Pi → Micro-USB am Lautsprecher | Analog statt Bluetooth: keine schwankende Verzögerung beim Startbefehl. Eigener Akku, eigener Ein/Aus-Taster. |
+| ④ | Maus | USB | Bedienung (Touch ist aus). |
+| ⑤ | WLAN-Stick Edimax | USB | Nur Wartung per SSH. |
+| ⑥ | LAN-Kabel | LAN-Buchse am Pi | Nur Wartung, Alternative zum WLAN. |
+| ⑦ | Seitenplatte | Flachbandkabel von der GPIO-Leiste | Buchse A und B für die Pilztaster, parallel. |
+| ⑧ | Micro-USB-Netzteil | – | Nur zum Laden (Powerbank, Lautsprecher), etwa alle 3–4 Übungen. |
 
 ## 2. GPIO-Belegung
 
@@ -57,14 +81,20 @@ Ansicht der 40-poligen Stiftleiste, Pin 1 an der Ecke beim SD-Karten-Slot:
 Hinweis: Das Altsystem nutzte die wiringPi-Nummerierung (Pi4J). Die neue
 Software nutzt ausschließlich **BCM-Nummern**.
 
-## 3. Buzzer-Schaltung
+## 3. Buzzer-Schaltung und Verdrahtung
 
-```
-   Pi Pin 18 (BCM 24) ----+---- Buzzer-Taster ----+---- Pi Pin 20 (GND)
-                          |                        
-                 interner Pull-up (≈50 kΩ nach 3,3 V)
-```
+![Verdrahtungsplan Start-Buzzer](img/verdrahtung_buzzer.svg)
 
+- Weg: GPIO Pin 18 (BCM 24) und Masse → Flachbandkabel durch den Kofferboden
+  → Seitenplatte → Buchse A und Buchse B (parallel) → Pilztaster.
+- Buchse (Ansicht von außen, Kontakte von links 1–2–3): Taster gedrückt =
+  **Kontakt 1 und 2 verbunden** (Angabe Besitzer 2026-12-27). Kontakt 3 frei.
+  Welcher der beiden Signal und welcher Masse ist, ist **[prüfen]**; für einen
+  einfachen Taster ohne Lampe ist es egal.
+- Beide Buchsen wirken gleich: ein Druck auf einen der beiden Taster startet
+  bzw. stoppt. Zwei Taster gleichzeitig gedrückt = ein Signal.
+- Stecker für einen neuen Pilztaster: Schließer an Kontakt 1 und 2 des
+  passenden 3-poligen Steckers, Kontakt 3 frei lassen.
 - Nicht gedrückt: Pin liest HIGH (Pull-up). Gedrückt: LOW.
 - Keine externe Spannung anlegen. Die GPIOs vertragen **nur 3,3 V**, 5 V
   zerstört den Pi.
@@ -105,7 +135,7 @@ Der Pi 2B hat **4 USB-Ports**. Belegung (Stand 2026-12-27):
 
 | Port | Gerät |
 |---|---|
-| 1 | Touch-Controller des Bildschirms (wird ignoriert, braucht aber den Port, falls er im Bildschirmkabel steckt **[prüfen]**) |
+| 1 | Bildschirm (Strom und Touch; Touch wird ignoriert, der Port wird für den Strom gebraucht) |
 | 2 | Maus |
 | 3 | Edimax WLAN |
 | 4 | **frei** – Tastatur (Wartung) |
@@ -126,12 +156,18 @@ WLAN: Bei Verbindungsabbrüchen Energiesparen abschalten
 
 ## 6. Stromversorgung
 
+- Im Betrieb nur die **Powerbank** im Koffer (oberer USB-A-Ausgang → Pi).
+  Bildschirm, Maus und WLAN hängen am Pi. Der Lautsprecher hat einen eigenen
+  Akku.
+- **Laden:** etwa alle 3–4 Übungen die Powerbank mit dem Micro-USB-Netzteil
+  laden, dabei auch den Lautsprecher laden.
 - Der Pi 2B braucht ca. 1–2 W, mit Bildschirm über USB entsprechend mehr.
   Altsystem setzte `max_usb_current=1` (mehr Strom für USB-Geräte).
 - Übertaktung im Altsystem (`arm_freq=1000`, `over_voltage=2`) wird im neuen
   System **nicht** übernommen (Stabilität vor Leistung).
 - Blitzsymbol oder `vcgencmd get_throttled` ≠ `0x0` = Unterspannung →
-  besseres Netzteil.
+  besseres Netzteil bzw. Powerbank laden oder ersetzen (der Pi braucht 5 V /
+  mind. 2 A am Ausgang).
 
 ## 7. Ersatzteile
 
@@ -139,8 +175,9 @@ WLAN: Bei Verbindungsabbrüchen Energiesparen abschalten
 |---|---|---|
 | Raspberry Pi 2B | **Raspberry Pi 3B+** | Gleiche Größe, Anschlüsse, Befestigungslöcher und GPIO-Leiste. Software läuft unverändert. |
 | SD-Karte | beliebige Markenkarte ≥ 16 GB (A1/A2) | Image aus Backup aufspielen, siehe [Wartung](wartung.md) |
-| Netzteil | offizielles Micro-USB-Netzteil 5,1 V / 2,5 A | |
-| Buzzer | beliebiger Schließer-Taster | zwischen Pin 18 und GND |
+| Powerbank | beliebige Powerbank mit USB-A-Ausgang 5 V / mind. 2 A | Ladestand reicht laut Besitzer für 3–4 Übungen |
+| Micro-USB-Netzteil (Laden) | beliebiges Micro-USB-Netzteil 5 V / 2 A | auch direkt am Pi nutzbar, falls die Powerbank ausfällt |
+| Buzzer | beliebiger Schließer-Taster | an Kontakt 1 und 2 eines passenden 3-poligen Steckers |
 | Maus | beliebige USB-Maus | |
 
 Ein Raspberry Pi 4/5 passt **nicht** ohne Umbau (Micro-HDMI, USB-C, anderes

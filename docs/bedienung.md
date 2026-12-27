@@ -6,14 +6,15 @@ sind jeweils angegeben.
 
 ## 1. Inbetriebnahme
 
-1. Buzzer-Kabel, USB-Maus und Lautsprecher anschließen (siehe
+1. Buzzer-Kabel an Buchse A oder B der Seitenplatte anstecken (beide
+   gleichwertig, parallel geschaltet), USB-Maus anschließen (siehe
    [Hardware](hardware.md)).
-2. **Lautsprecher einschalten.** Eingeschaltet ist nur ein leichtes Rauschen
-   zu hören, kein Ton. Einen Ton gibt der Lautsprecher nur beim
-   **Ausschalten** von sich. Ohne eingeschalteten Lautsprecher fehlen
-   Startbefehl und Bewertungstöne.
-3. Netzteil anstecken. Der Raspberry Pi startet direkt in die Zeitnehmung
-   (Vollbild, kein Desktop). Stürzt die App
+2. **Lautsprecher einschalten** (kleiner Taster seitlich). Eingeschaltet ist
+   nur ein leichtes Rauschen zu hören, kein Ton. Einen Ton gibt der
+   Lautsprecher nur beim **Ausschalten** von sich. Ohne eingeschalteten
+   Lautsprecher fehlen Startbefehl und Bewertungstöne.
+3. USB-Stecker an der Powerbank anstecken (oberer Ausgang). Der Raspberry Pi
+   startet direkt in die Zeitnehmung (Vollbild, kein Desktop). Stürzt die App
    ab, startet sie nach wenigen Sekunden von selbst neu (neue Übung, die
    bisherigen Zeiten sind gespeichert).
 4. Der Touchscreen ist **absichtlich deaktiviert** (er löste früher
@@ -139,8 +140,13 @@ Dateien (siehe [Wartung](wartung.md#zeiten-sichern)).
 
 ## 8. Ausschalten
 
-Netzstecker ziehen und Lautsprecher ausschalten (dabei ist ein Ton zu hören).
-Die Zeiten werden sofort gespeichert. Das System ist schreibgeschützt, hartes
-Ausschalten ist auch für das Betriebssystem sicher (Stromausfall-Test
-bestanden). *Altsystem:* hartes
+USB-Stecker von der Powerbank abziehen und Lautsprecher ausschalten (dabei
+ist ein Ton zu hören). Die Zeiten werden sofort gespeichert. Das System ist
+schreibgeschützt, hartes Ausschalten ist auch für das Betriebssystem sicher
+(Stromausfall-Test bestanden). *Altsystem:* hartes
 Ausschalten konnte die SD-Karte beschädigen, Zeiten gingen verloren.
+
+## 9. Laden
+
+Etwa alle 3–4 Übungen die **Powerbank** mit dem Micro-USB-Netzteil laden und
+dabei auch den **Lautsprecher** laden (eigener Akku).

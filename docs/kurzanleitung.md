@@ -5,11 +5,13 @@ Version 2.0. Für das Altsystem siehe [altsystem.md](altsystem.md).
 
 ## Aufbauen
 
-1. Koffer öffnen, Buzzer-Kabel anstecken, Maus anstecken.
-2. Lautsprecher einschalten: nur leichtes Rauschen hörbar, kein Ton (einen
-   Ton gibt es nur beim Ausschalten).
-3. Netzteil anstecken. Der Pi startet von selbst, nach ca. 1 Minute erscheint
-   die Zeitnehmung. Kein Einschaltknopf nötig.
+1. Koffer öffnen, Buzzer-Kabel an Buchse A oder B anstecken (seitlich am
+   Koffer, beide gleichwertig), Maus anstecken.
+2. Lautsprecher einschalten (kleiner Taster seitlich): nur leichtes Rauschen
+   hörbar, kein Ton (einen Ton gibt es nur beim Ausschalten).
+3. USB-Stecker an der Powerbank anstecken (oberer Ausgang). Der Pi startet
+   von selbst, nach ca. 1 Minute erscheint die Zeitnehmung. Kein
+   Einschaltknopf nötig.
 
 ## Lauf
 
@@ -45,17 +47,20 @@ Bestzeit zählt nur Läufe ohne Fehler, der Mittelwert zählt alle Läufe.
 
 ## Abbauen
 
-Netzstecker ziehen, Lautsprecher ausschalten (Ton beim Ausschalten ist
-normal). Die Zeiten sind dann schon gespeichert.
+USB-Stecker von der Powerbank abziehen, Lautsprecher ausschalten (Ton beim
+Ausschalten ist normal). Die Zeiten sind dann schon gespeichert.
+
+Etwa alle 3–4 Übungen Powerbank **und** Lautsprecher mit dem
+Micro-USB-Netzteil laden.
 
 ## Wenn etwas nicht geht
 
 | Problem | Abhilfe |
 |---|---|
-| Bildschirm schwarz | Netzteil prüfen, HDMI-Kabel prüfen, 1 Minute warten |
+| Bildschirm schwarz | Powerbank geladen? Stecker prüfen, HDMI-Kabel prüfen, 1 Minute warten |
 | Gelbe Leiste oben | Text lesen; „Buzzer nicht verfügbar“: Stecker prüfen, START/STOP am Bildschirm geht immer; „Datenpartition fehlt“ oder „… nur im Arbeitsspeicher“: Zeitnahme geht, Zeiten werden aber nicht gespeichert – Technik verständigen |
-| Kein Ton | Lautsprecher eingeschaltet (leichtes Rauschen)? Kabel und Lautstärke prüfen |
+| Kein Ton | Lautsprecher eingeschaltet (leichtes Rauschen)? Akku leer → laden. Kabel und Lautstärke prüfen |
 | Buzzer reagiert nicht | Buzzer-Stecker prüfen; START/STOP am Bildschirm geht immer |
-| App hängt | Netzstecker ziehen, 5 s warten, wieder anstecken |
+| App hängt | USB-Stecker an der Powerbank abziehen, 5 s warten, wieder anstecken |
 
 Kontakt Technik: ______________________ Tel.: ______________________

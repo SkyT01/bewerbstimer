@@ -72,7 +72,7 @@ klären (dann vergrößert diese Image-Version anders).
 
 ## 2. Erster Start und Grundpakete
 
-Karte in den Koffer, Netzteil anstecken. Der erste Start dauert länger
+Karte in den Koffer, USB-Stecker an der Powerbank anstecken. Der erste Start dauert länger
 (Benutzer, WLAN und SSH werden eingerichtet). Nach ein bis zwei Minuten (Mac):
 
 ```sh
@@ -281,7 +281,7 @@ Kiosk-Dienst: `sudo systemctl start zeitnehmung-dev@bwg`, zurück mit
 
 ## 7. Härtung (Phase 4)
 
-Ziel: Netzstecker ziehen ist jederzeit sicher.
+Ziel: Strom abziehen (USB-Stecker an der Powerbank) ist jederzeit sicher.
 
 1. **Datenpartition** `/data`: schon bei der Installation angelegt
    (Abschnitt 2). Dort liegen nur die Zeiten.
@@ -301,7 +301,7 @@ Ziel: Netzstecker ziehen ist jederzeit sicher.
 3. Tests:
    - App per `sudo pkill -f '^/usr/bin/python3 /opt/zeitnehmung/app/main.py'`
      beenden → startet innerhalb weniger Sekunden neu.
-   - Während eines Laufs Netzstecker ziehen → nach Neustart sind alle vorher
+   - Während eines Laufs den USB-Stecker an der Powerbank ziehen → nach Neustart sind alle vorher
      gestoppten Zeiten da, System startet normal.
 
 Änderungen am System (Updates, Konfiguration) danach nur mit deaktiviertem

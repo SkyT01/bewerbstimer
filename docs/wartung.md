@@ -117,7 +117,7 @@ systemctl status zeitnehmung
 |---|---|---|
 | Bildschirm bleibt schwarz | HDMI, Auflösung | Kabel; `phase1/display_check.sh`; `video=`-Eintrag in `cmdline.txt` |
 | Regenbogen-Bild, kein Start | SD-Karte defekt oder leer | Ersatzkarte einlegen |
-| Blitzsymbol, Abstürze | Unterspannung | `vcgencmd get_throttled` (soll `0x0`), anderes Netzteil |
+| Blitzsymbol, Abstürze | Unterspannung | `vcgencmd get_throttled` (soll `0x0`), Powerbank laden oder ersetzen |
 | App startet nicht | Fehler in App/Konfiguration | `journalctl -b -t zeitnehmung` |
 | App startet ständig neu | Konfigurationsfehler | Log ansehen, `config.toml` prüfen |
 | Kein Ton | Lautstärke, falsches Gerät | `aplay -l`, `alsamixer`, `phase1/audio_test.py` |
