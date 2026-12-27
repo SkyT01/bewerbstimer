@@ -5,7 +5,7 @@
 [timing]
 min_valid_s = 10          # shorter runs are discarded
 rearm_ms = 500            # buzzer re-armed after the line was HIGH this long
-audio_latency_ms = 0      # added to the start command length (O4, measure on the Pi)
+audio_latency_ms = 30     # aplay start-up delay, measured 31 ms +- 8 ms on the Pi 2B (O4)
 
 [rating]
 threshold_default_s = 40

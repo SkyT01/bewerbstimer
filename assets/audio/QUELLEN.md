@@ -58,11 +58,13 @@ Hinweise:
 
 ## Einheitlich 44,1 kHz
 
-Alle Startbefehle liegen seit 2026-12-27 mit **44,1 kHz** vor (O4). Grund:
-Die Phase-1-Messung ergab für die 11,025-kHz-Datei (LFLB) 118–124 ms
-`aplay`-Mehrzeit, für die 44,1-kHz-Datei (Staffel) nur 50–56 ms. Die App
-rechnet mit **einem** Latenzwert (`audio_latency_ms`); bei gemischten Raten
-wäre der Start je nach Befehl um bis zu ~70 ms verschoben. Umwandlung am Mac:
+Alle Startbefehle liegen seit 2026-12-27 mit **44,1 kHz** vor (O4). Anlass
+war die Phase-1-Messung (LFLB mit 11,025 kHz 118–124 ms `aplay`-Mehrzeit,
+Staffel mit 44,1 kHz 50–56 ms). Die zweite Messung zeigte, dass dieser
+Unterschied größtenteils von der Wiedergabe in 125-ms-Blöcken kommt (Details
+in [entscheidungen.md](../../docs/entscheidungen.md), O4), nicht von der
+Abtastrate. Die einheitliche Rate bleibt trotzdem sinnvoll: Die App rechnet
+mit **einem** Latenzwert, und ALSA muss nicht mehr umrechnen. Umwandlung am Mac:
 
 ```sh
 afconvert -f WAVE -d LEI16@44100 --src-complexity bats -r 127 <ein>.wav <aus>.wav
@@ -83,9 +85,9 @@ nicht übernommen.
 | `2016_Angriffsbefehl_LUX.wav` | 44,1 kHz, 24,085 s | keine (Automatik: 5 ms) | 24,085 s | – |
 | `Angriffsbefehl-WKC.wav` | 44,1 kHz, 18,651 s | keine (Automatik: 21 ms) | 18,651 s | – |
 | `Angriff_Lasberg.wav` | **48 kHz**, 24,504 s | auf 44,1 kHz umgewandelt, nicht geschnitten (Automatik: 14 ms) | 24,504 s | – |
-| `Staffellauf_Start_Aktiv_2012.wav` | 44,1 kHz, 9,000 s | zugeschnitten bei **8,860 s** (−0,140 s) | 8,860 s | **offen** |
-| `Angriffsbefehl_Loeschangriff_BBL_Niedermayr_2018_v02.wav` | 44,1 kHz, 20,715 s | zugeschnitten bei **20,400 s** (−0,315 s) | 20,400 s | **offen** |
-| `lakup-2017.wav` | **48 kHz**, 30,487 s | auf 44,1 kHz umgewandelt, zugeschnitten bei **29,670 s** (−0,817 s) | 29,670 s | **offen** |
+| `Staffellauf_Start_Aktiv_2012.wav` | 44,1 kHz, 9,000 s | zugeschnitten bei **8,860 s** (−0,140 s) | 8,860 s | OK (Koffer, 2026-12-27) |
+| `Angriffsbefehl_Loeschangriff_BBL_Niedermayr_2018_v02.wav` | 44,1 kHz, 20,715 s | zugeschnitten bei **20,400 s** (−0,315 s) | 20,400 s | OK (Koffer, 2026-12-27) |
+| `lakup-2017.wav` | **48 kHz**, 30,487 s | auf 44,1 kHz umgewandelt, zugeschnitten bei **29,670 s** (−0,817 s) | 29,670 s | OK (Koffer, 2026-12-27) |
 
 Zugeschnitten mit den Standardwerten (−30 dB, 10 ms Ausblenden). Unter 25 ms
 Abweichung wird nicht geschnitten: das liegt in der Messauflösung (10-ms-
