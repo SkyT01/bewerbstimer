@@ -1,0 +1,25 @@
+# Test unit for Phase 2: runs the app from /home/<user>/zeitnehmung in cage on
+# the case display, like the later kiosk service, but NOT enabled at boot.
+#   sudo cp deploy/zeitnehmung-dev@.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl start zeitnehmung-dev@sroebl     # app appears on the display
+#   journalctl -u zeitnehmung-dev@sroebl -n 50      # log
+#   sudo systemctl stop zeitnehmung-dev@sroebl
+#   sudo systemctl start getty@tty1                 # text console back
+[Unit]
+Description=Zeitnehmung test run for user %i (cage, not enabled at boot)
+After=systemd-user-sessions.service sound.target
+Conflicts=getty@tty1.service
+
+[Service]
+User=%i
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+WorkingDirectory=/home/%i/zeitnehmung
+ExecStart=/usr/bin/cage -s -- /usr/bin/python3 /home/%i/zeitnehmung/app/main.py --kiosk --config /home/%i/zeitnehmung/deploy/config.toml --data-dir /home/%i/zeitnehmung/data
+Restart=no
