@@ -2,9 +2,9 @@
 # the case display, like the later kiosk service, but NOT enabled at boot.
 #   sudo cp deploy/zeitnehmung-dev@.service /etc/systemd/system/
 #   sudo systemctl daemon-reload
-#   sudo systemctl start zeitnehmung-dev@sroebl     # app appears on the display
-#   journalctl -u zeitnehmung-dev@sroebl -n 50      # log
-#   sudo systemctl stop zeitnehmung-dev@sroebl
+#   sudo systemctl start zeitnehmung-dev@bwg     # app appears on the display
+#   journalctl -u zeitnehmung-dev@bwg -n 50      # log
+#   sudo systemctl stop zeitnehmung-dev@bwg
 #   sudo systemctl start getty@tty1                 # text console back
 [Unit]
 Description=Zeitnehmung test run for user %i (cage, not enabled at boot)

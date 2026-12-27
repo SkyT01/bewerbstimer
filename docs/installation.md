@@ -1,53 +1,127 @@
 # Installation: SD-Karte von Grund auf neu aufsetzen
 
 Ziel: Das System ist jederzeit aus diesem Repository reproduzierbar. Wer eine
-leere SD-Karte, den Koffer und dieses Dokument hat, kann die Zeitnehmung neu
-aufbauen.
+leere SD-Karte, den Koffer, Zugang zum Repository und dieses Dokument hat,
+kann die Zeitnehmung neu aufbauen.
 
 Schnellere Alternative: fertiges Image vom Backup aufspielen, siehe
 [Wartung](wartung.md#sd-karte-sichern-und-wiederherstellen).
 
-## 1. Betriebssystem
+| Was | Wert |
+|---|---|
+| Hostname | `bwgtime` (erreichbar als `bwgtime.local`) |
+| Admin-Benutzer | `bwg` (SSH, Wartung; Passwort separat verwahren, **nicht** im Repository) |
+| Kiosk-Benutzer | `timer` (legt `install.sh` an, kein Login) |
+| Repository | `github.com/SkyT01/bewerbstimer` (privat, Zugang per Deploy-Key) |
+| App-Ordner am Pi | `~/zeitnehmung` (Klon), installiert nach `/opt/zeitnehmung` |
 
-1. **Raspberry Pi Imager** (Mac/Windows) starten.
+Befehle mit „Mac“ laufen am Mac, alle anderen am Pi (per SSH als `bwg`).
+
+> **Stand 2026-12-27:** Abschnitt 8 (Datenpartition) wird noch ausgearbeitet.
+> Bis dahin die Karte **nicht** neu beschreiben: möglicherweise muss die
+> Partition vor dem ersten Start angelegt werden.
+
+## 0. Alte Karte sichern (Mac)
+
+Nur wenn die Karte schon ein funktionierendes System trägt und es keine
+zweite Karte gibt. Das Image ist der Rückweg, falls die Neuinstallation
+scheitert.
+
+```sh
+diskutil list                                   # find the SD card, e.g. /dev/disk4
+diskutil unmountDisk /dev/disk4
+sudo dd if=/dev/rdisk4 of=bwgtime_JJJJ-MM-TT.img bs=4m status=progress
+shasum -a 256 bwgtime_JJJJ-MM-TT.img > bwgtime_JJJJ-MM-TT.img.sha256
+```
+
+**Achtung:** Disk-Nummer genau prüfen (Größe ca. 32 GB). Ein falsches `if=`
+oder `of=` überschreibt die Mac-Festplatte. Image nicht ins Repository,
+sondern auf ein externes Laufwerk (O11).
+
+## 1. Betriebssystem schreiben (Mac)
+
+1. **Raspberry Pi Imager** starten.
 2. Gerät: Raspberry Pi 2. Betriebssystem: **Raspberry Pi OS Lite (32-bit)**,
-   aktuelle Version. Prüfen, dass Pi 2B als unterstützt gelistet ist.
+   aktuelle Version (getestet: Raspbian 13 trixie).
 3. Einstellungen bearbeiten:
-   - Hostname: `zeitnehmung`
-   - Benutzer und Passwort festlegen (separat dokumentieren, **nicht** im
-     Repository)
-   - WLAN nur, falls für Wartung gewünscht
-   - Dienste: **SSH aktivieren**
+   - Hostname: `bwgtime`
+   - Benutzer `bwg`, Passwort festlegen
+   - WLAN 1: Name und Passwort, Land `AT`
+   - Dienste: **SSH aktivieren**. Empfohlen: „nur Public Key“ mit dem
+     Schlüssel des Mac (`~/.ssh/id_ed25519.pub`), sonst Passwort.
    - Zeitzone `Europe/Vienna`, Tastatur `de`
-4. Auf die neue SD-Karte schreiben. Die alte Karte nicht verwenden.
+4. Auf die SD-Karte schreiben.
 
 ## 2. Erster Start und Grundpakete
 
-Pi im Koffer starten, per SSH verbinden (`ssh <benutzer>@zeitnehmung.local`)
-oder Tastatur/Bildschirm nutzen.
+Karte in den Koffer, Netzteil anstecken. Der Bildschirm bleibt bis
+Abschnitt 5 schwarz (normal, siehe dort). Nach ein bis zwei Minuten (Mac):
+
+```sh
+ssh-keygen -R bwgtime.local        # forget the key of the old installation
+ssh bwg@bwgtime.local
+```
+
+Dann am Pi:
 
 ```sh
 sudo apt update
 sudo apt full-upgrade
-sudo apt install git python3-gpiozero python3-lgpio alsa-utils libinput-tools edid-decode usbutils
+sudo apt install git python3-pyqt5 cage python3-gpiozero python3-lgpio alsa-utils libinput-tools usbutils python3-pytest
+sudo reboot
 ```
 
-## 3. Hardwaretest (Phase 1)
+## 3. Zweites WLAN
 
-Vollständiger Ablauf in [phase1/README.md](../phase1/README.md). Kurz:
+Der Imager richtet nur ein WLAN ein. Raspberry Pi OS verwaltet Netze mit
+NetworkManager; weitere Netze kommen so dazu (Name und Passwort einsetzen,
+nicht ins Repository schreiben):
 
 ```sh
-git clone <repo-url> zeitnehmung
-cd zeitnehmung
-./phase1/display_check.sh
-./phase1/audio_test.py --device plughw:CARD=Headphones assets/audio
-./phase1/buzzer_test.py
-./phase1/touch_check.sh
+sudo nmcli connection add type wifi con-name wlan2 ssid "<SSID>" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "<password>"
+nmcli connection show                     # both WLANs listed
 ```
 
-Ergebnisse in [hardware.md](hardware.md) eintragen.
+Der Pi verbindet sich mit dem Netz, das in Reichweite ist. Sind beide da,
+entscheidet die Priorität (höher gewinnt, Standard 0):
 
-## 4. Display, Ton, Touch einrichten
+```sh
+sudo nmcli connection modify wlan2 connection.autoconnect-priority 10
+```
+
+Das erste WLAN heißt meist `preconfigured` (Name in `nmcli connection show`).
+
+## 4. Repository klonen (Deploy-Key)
+
+Das Repository ist privat (E24). Der Pi bekommt einen eigenen Schlüssel, der
+nur lesen darf:
+
+```sh
+ssh-keygen -t ed25519 -N "" -C "bwgtime deploy key" -f ~/.ssh/bewerbstimer
+cat ~/.ssh/bewerbstimer.pub
+```
+
+Die ausgegebene Zeile auf GitHub eintragen: Repository → Settings → Deploy
+keys → Add deploy key, Titel `bwgtime`, **„Allow write access“ nicht
+anhaken**. Einen alten Deploy-Key einer früheren Karte dort löschen.
+
+```sh
+cat >> ~/.ssh/config <<'EOF'
+Host github-bewerbstimer
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/bewerbstimer
+    IdentitiesOnly yes
+EOF
+git clone git@github-bewerbstimer:SkyT01/bewerbstimer.git ~/zeitnehmung
+```
+
+Beim ersten Verbinden fragt SSH nach dem Fingerabdruck von github.com: mit
+den offiziellen Werten vergleichen (GitHub-Doku „GitHub's SSH key
+fingerprints“, ED25519: `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`),
+dann `yes`.
+
+## 5. Display, Ton, Touch
 
 ### Display
 **Pflicht** für diesen Bildschirm (meldet sich nicht selbst am HDMI an, sonst
@@ -61,8 +135,8 @@ cat /boot/firmware/cmdline.txt     # must be a single line
 sudo reboot
 ```
 
-Prüfen mit `./phase1/display_check.sh`: `HDMI-A-1: connected`, `1024x600`.
-Bis dahin ist der Pi nur per SSH (WLAN/Ethernet) oder seriell erreichbar.
+Danach erscheint die Textkonsole. Prüfen: `~/zeitnehmung/phase1/display_check.sh`
+zeigt `HDMI-A-1: connected`, `1024x600`.
 
 ### Ton
 ```sh
@@ -70,31 +144,38 @@ amixer -c Headphones sset PCM 90%
 sudo alsactl store
 ```
 
-### Touch deaktivieren
-Touch-Controller des Koffer-Bildschirms: USB `0eef:0005` („By ZH851“).
+### Touch
+Die Regel, die den Touch-Controller (`0eef:0005`) abschaltet, legt
+`install.sh` an (Abschnitt 6). Hintergrund und Prüfung:
+[phase1/README.md](../phase1/README.md), `phase1/touch_check.sh`.
+
+### Optional: Hardware prüfen (Phase 1)
 
 ```sh
-./phase1/touch_check.sh                                # verify the touch controller
-./phase1/touch_disable.sh id 0eef 0005 --install
-./phase1/touch_check.sh                                # touch node: LIBINPUT_IGNORE_DEVICE=1
-sudo libinput list-devices                             # touch must not be listed
-```
-
-Erzeugt `/etc/udev/rules.d/99-ignore-touchscreen.rules` mit
-`ENV{LIBINPUT_IGNORE_DEVICE}="1"`. Die Maus funktioniert weiter. **Nicht**
-`usbhid` sperren, die Maus braucht es.
-
-## 5. Timer-App installieren
-
-Repository auf den Pi bringen (`git clone` oder vom Mac mit `rsync`, siehe
-[Entwicklung](entwicklung.md)), dann:
-
-```sh
-sudo apt install python3-pyqt5 cage
 cd ~/zeitnehmung
-sudo ./deploy/install.sh
-sudo systemctl start zeitnehmung      # or reboot
+./phase1/audio_test.py --device plughw:CARD=Headphones assets/audio
+./phase1/buzzer_test.py
 ```
+
+Ablauf und erwartete Werte in [phase1/README.md](../phase1/README.md).
+
+## 6. Timer-App installieren
+
+```sh
+cd ~/zeitnehmung
+python3 -m pytest -q tests          # all tests must pass
+sudo ./deploy/install.sh
+sudo reboot
+```
+
+Nach dem Neustart erscheint die Zeitnehmung von selbst (ca. 55 s ab
+Einstecken). Prüfen:
+
+```sh
+journalctl -b -t zeitnehmung --no-pager | grep -E "INFO zeitnehmung|WARNING|ERROR"
+```
+
+Erwartet: `buzzer on BCM 24`, keine Warnungen, kein gelber Balken in der App.
 
 `deploy/install.sh` kann beliebig oft laufen (auch für Updates) und:
 
@@ -112,9 +193,8 @@ sudo systemctl start zeitnehmung      # or reboot
    bleibt sie erhalten und die Vorlage landet daneben als `config.toml.new`.
    Mit `--replace-config` wird die Vorlage übernommen (alte Datei →
    `config.toml.bak`).
-5. legt `/data/zeitnehmung` an (gehört `timer`). Ab Phase 4 ist `/data` eine
-   eigene Partition.
-6. legt die Touch-Regel an, falls sie fehlt (wie Abschnitt 4).
+5. legt `/data/zeitnehmung` an (gehört `timer`).
+6. legt die Touch-Regel an, falls sie fehlt.
 7. installiert `zeitnehmung.service`, schaltet die Textkonsole auf tty1 ab
    (`getty@tty1`) und aktiviert den Dienst beim Booten. Lief der Dienst schon,
    wird er mit der neuen Version neu gestartet.
@@ -122,35 +202,40 @@ sudo systemctl start zeitnehmung      # or reboot
 Wartungskonsole bei laufender App: USB-Tastatur, **Strg+Alt+F2** (zurück mit
 Strg+Alt+F1), oder SSH.
 
-Die Test-Unit aus Phase 2 (`zeitnehmung-dev@.service`) bleibt installiert.
-Sie startet die App aus `~/zeitnehmung` und beendet dabei den Kiosk-Dienst
-(beide nutzen tty1). Nach dem Test: `sudo systemctl start zeitnehmung`.
+Updates später: `cd ~/zeitnehmung`, `git pull`, `sudo ./deploy/install.sh`
+(siehe [Wartung](wartung.md#updates)).
 
-Fallback, falls cage auf dem Pi 2B zu langsam ist: Qt direkt mit
-`QT_QPA_PLATFORM=eglfs` ohne cage starten (Touch-Regel greift dann nur mit
-Qt-libinput-Plugin, prüfen). Bisher nicht nötig (Test Phase 2: 40 % eines
-Kerns).
+Die Test-Unit `zeitnehmung-dev@.service` startet die App direkt aus
+`~/zeitnehmung` (zum Probieren ohne Installation) und beendet dabei den
+Kiosk-Dienst: `sudo systemctl start zeitnehmung-dev@bwg`, zurück mit
+`sudo systemctl start zeitnehmung`.
 
-## 6. Härtung **[geplant, Phase 4]**
+## 7. Härtung **[geplant, Phase 4]**
 
 Ziel: Netzstecker ziehen ist jederzeit sicher.
 
-1. **Datenpartition**: Rootfs verkleinern, dritte Partition (ext4, ~256 MB)
-   anlegen, nach `/data` mounten (`/etc/fstab`, Option `noatime`). Dort liegen
-   nur die Zeiten.
+1. **Datenpartition** `/data` (Abschnitt 8): dort liegen nur die Zeiten.
 2. **Read-only-Root**: `sudo raspi-config` → Performance Options → Overlay File
    System → aktivieren (Boot-Partition ebenfalls schreibgeschützt).
 3. Tests:
-   - App per `sudo pkill -f '^/usr/bin/python3 /opt/zeitnehmung/app/main.py'` beenden → startet innerhalb weniger
-     Sekunden neu.
+   - App per `sudo pkill -f '^/usr/bin/python3 /opt/zeitnehmung/app/main.py'`
+     beenden → startet innerhalb weniger Sekunden neu.
    - Während eines Laufs Netzstecker ziehen → nach Neustart sind alle vorher
      gestoppten Zeiten da, System startet normal.
 
 Änderungen am System (Updates, Konfiguration) danach nur mit deaktiviertem
 Overlay, siehe [Wartung](wartung.md#updates).
 
-## 7. Abschluss
+## 8. Datenpartition **[wird ausgearbeitet]**
 
-- Image der fertigen Karte erstellen (siehe [Wartung](wartung.md)) und als
-  Ersatzkarte in den Koffer legen.
+Eigene Partition (ext4, ca. 1 GB) am Ende der Karte, eingehängt unter
+`/data` (`/etc/fstab`, `noatime`). Offen ist, wie sie neben der
+Systempartition entsteht: Raspberry Pi OS vergrößert die Systempartition
+beim ersten Start auf die ganze Karte, und eine eingehängte Systempartition
+lässt sich nicht verkleinern. Wird nach Prüfung des Erststart-Skripts von
+trixie ergänzt.
+
+## 9. Abschluss
+
+- Image der fertigen Karte erstellen (wie Abschnitt 0) und sicher ablegen.
 - Version und Datum in [CHANGELOG.md](../CHANGELOG.md) eintragen.

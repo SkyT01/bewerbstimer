@@ -64,7 +64,7 @@ Zusätzlich: `tools/ui_mockup.py` (Bildschirmfotos aller Zustände) und
 Während der Entwicklung direkt vom Mac (Koffer: Host `bwgtime.local`):
 
 ```sh
-rsync -av --exclude .venv --exclude tmp --exclude .DS_Store --exclude .git --exclude __pycache__ ./ <benutzer>@bwgtime.local:zeitnehmung/
+rsync -av --exclude .venv --exclude tmp --exclude .DS_Store --exclude .git --exclude __pycache__ ./ bwg@bwgtime.local:zeitnehmung/
 ```
 
 Danach den Kiosk-Dienst aktualisieren (kopiert nach `/opt`, startet neu):

@@ -42,7 +42,7 @@ Aufbau siehe [Architektur](architektur.md#7-datenablage)). Die App hat
 keinen Export-Knopf (E22). Bei Bedarf per SSH vom Mac/PC abholen:
 
 ```sh
-scp '<benutzer>@bwgtime.local:/data/zeitnehmung/*.csv' .
+scp 'bwg@bwgtime.local:/data/zeitnehmung/*.csv' .
 ```
 
 ## Konfiguration ändern

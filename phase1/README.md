@@ -34,8 +34,8 @@ Diesen Ordner, die aktuellen Startbefehle und die alten Töne auf den Pi
 kopieren (vom Mac, im Projektordner):
 
 ```sh
-rsync -av phase1 assets <benutzer>@zeitnehmung.local:
-rsync -av ~/Downloads/raspi_backup/timer_test/Timer_V1.13/audio <benutzer>@zeitnehmung.local:
+rsync -av phase1 assets bwg@bwgtime.local:
+rsync -av ~/Downloads/raspi_backup/timer_test/Timer_V1.13/audio bwg@bwgtime.local:
 ```
 
 Beim Audiotest `assets/audio` zuerst prüfen (die aktuellen Startbefehle).
