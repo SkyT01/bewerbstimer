@@ -7,6 +7,10 @@ unterscheiden.
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Phase 4: Datenpartition `/data` (ext4, eigene Partition), schreibgeschütztes
+  System per `deploy/overlay.sh on|off|status` (`overlayroot=tmpfs:recurse=0`,
+  damit `/data` direkt auf die Karte schreibt), Warnbanner bei fehlender oder
+  flüchtiger Datenpartition. Stromausfall-Test am Koffer bestanden.
 - Phase 3: Kiosk-Dienst `deploy/zeitnehmung.service` (Benutzer `timer`,
   cage, Neustart nach Absturz), `deploy/install.sh` (App nach
   `/opt/zeitnehmung`, Konfiguration nach `/etc/zeitnehmung` ohne lokale

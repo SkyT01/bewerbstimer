@@ -17,7 +17,7 @@ Raspbian Jessie, 2015–2020).
 | 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Pilztaster messen, sobald verfügbar |
 | 2 | Neue Timer-App (am Mac entwickelt) | erledigt (2026-12-27): läuft am Koffer, Buzzer und Töne OK |
 | 3 | Kiosk-Betrieb am Pi (systemd + cage) | fast erledigt (2026-12-27): läuft am Koffer, Autostart ca. 55 s; offen: B11 |
-| 4 | Härtung (Read-only-Root, Datenpartition) | geplant |
+| 4 | Härtung (Read-only-Root, Datenpartition) | erledigt (2026-12-27): Datenpartition `/data`, Read-only-Root mit `deploy/overlay.sh`, Stromausfall-Test bestanden |
 | 5 | Praxistest beim Training | geplant |
 
 Abschnitte, die sich auf noch nicht gebaute Teile beziehen, sind in der
