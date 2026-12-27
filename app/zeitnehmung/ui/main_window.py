@@ -338,9 +338,8 @@ class MainWindow(QWidget):
         self.notice.setText(s.notice)
         self.notice.setVisible(bool(s.notice))
 
-        next_run = (s.runs[-1].run_id + 1) if s.runs else 1
-        shown_run = next_run if running else next_run - 1
-        self.run_caption.setText(f"LAUF {shown_run:02d}" if shown_run > 0 else "")
+        caption_run = s.next_run if running else s.shown_run
+        self.run_caption.setText(f"LAUF {caption_run:02d}" if caption_run else "")
         dim = s.phase == Phase.START_SOUND
         self.time.set_time(format_time(s.display_ms), C.INK_3 if dim else C.INK)
         self.progress.set_progress(s.start_progress, s.phase == Phase.START_SOUND)
@@ -389,11 +388,15 @@ class MainWindow(QWidget):
             self._set_tag("", None, None)
             self.result_detail.setText(f"Zielzeit {s.threshold_s} s")
             return
-        if not s.runs:
+        if s.info:
+            self._set_tag("", None, None)
+            self.result_detail.setText(s.info)
+            return
+        last = next((r for r in s.runs if r.run_id == s.shown_run), None)
+        if last is None:
             self._set_tag("", None, None)
             self.result_detail.setText("Buzzer, START oder Leertaste")
             return
-        last = s.runs[-1]
         rating = s.last_rating
         if rating is not None:
             self._set_tag(*_RATING[rating])

@@ -200,8 +200,9 @@ class RunList(QWidget):
         num_fm, time_fm = QFontMetricsF(num_font), QFontMetricsF(time_font)
         baseline = (self.ROW_H + time_fm.capHeight()) / 2
         rows = self._visible_rows()
+        filled = min(rows, self._total_rows() - self._offset)
 
-        for r in range(rows):
+        for r in range(filled):
             top = r * self.ROW_H
             for c in range(self.COLS):
                 index = (self._offset + r) * self.COLS + c
@@ -211,7 +212,7 @@ class RunList(QWidget):
             p.setPen(QPen(QColor(C.RULE), 1))
             p.drawLine(QPointF(0, top + self.ROW_H - 0.5), QPointF(w - self.SCROLL_W, top + self.ROW_H - 0.5))
 
-        p.drawLine(QPointF(cw - 0.5, 0), QPointF(cw - 0.5, rows * self.ROW_H))
+        p.drawLine(QPointF(cw - 0.5, 0), QPointF(cw - 0.5, filled * self.ROW_H))
 
         total = self._total_rows()
         if total > rows:

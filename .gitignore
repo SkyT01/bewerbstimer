@@ -5,7 +5,7 @@ __pycache__/
 
 # Local scratch, recorded times and test output
 tmp/
-data/
+/data/
 buzzer_edges*.csv
 
 # macOS

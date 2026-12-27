@@ -35,6 +35,10 @@ def base(**overrides) -> ScreenState:
         sound_index=0, sound_count=9,
     )
     values.update(overrides)
+    runs = values["runs"]
+    values.setdefault("next_run", runs[-1].run_id + 1 if runs else 1)
+    if values.get("phase", Phase.IDLE) in (Phase.IDLE, Phase.FINISHED) and runs:
+        values.setdefault("shown_run", runs[-1].run_id)
     return ScreenState(**values)
 
 

@@ -1,0 +1,77 @@
+# Zeitnehmung configuration. Installed as /etc/zeitnehmung/config.toml.
+# Missing values use the built-in defaults; a broken file starts the app with
+# defaults and shows a notice. Documentation: docs/architektur.md, section 5.
+
+[timing]
+min_valid_s = 10          # shorter runs are discarded
+rearm_ms = 500            # buzzer re-armed after the line was HIGH this long
+audio_latency_ms = 0      # added to the start command length (O4, measure on the Pi)
+
+[rating]
+threshold_default_s = 40
+threshold_min_s = 15
+threshold_max_s = 60
+margin_s = 3
+
+[gpio]
+buzzer_bcm = 24
+
+[audio]
+device = "plughw:CARD=Headphones"
+good = "applause.wav"
+bad = "bad.wav"
+better_than_mean = "anton.wav"
+
+[storage]
+data_dir = "/data/zeitnehmung"
+
+# [paths]
+# assets_dir = "/home/pi/zeitnehmung/assets"   # default: assets/ next to app/
+
+[[start_sounds]]
+name = "Angriffsbefehl LFLB (Bronze/Silber)"
+wav = "4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB.wav"
+icon = "OOE_klein.png"
+
+[[start_sounds]]
+name = "Staffel Start Aktiv (synchron)"
+wav = "4.3.038_AID_FLA_Bronze_Silber_Start_Aktiv_Staffel_synchron.wav"
+icon = "OOE_Staffel.png"
+
+# Older start commands from V1.13 (E18). Enable each one after it has been
+# trimmed and copied to assets/audio/ (see assets/audio/QUELLEN.md).
+#
+# [[start_sounds]]
+# name = "BBL Niedermayr 2018"
+# wav = "Angriffsbefehl_Loeschangriff_BBL_Niedermayr_2018_v02.wav"
+# icon = "OOE_klein.png"
+#
+# [[start_sounds]]
+# name = "OÖ"
+# wav = "Angriffsbefehl-OOE.wav"
+# icon = "OOE_small_alt.png"
+#
+# [[start_sounds]]
+# name = "LUX"
+# wav = "2016_Angriffsbefehl_LUX.wav"
+# icon = "LUX.png"
+#
+# [[start_sounds]]
+# name = "WKC"
+# wav = "Angriffsbefehl-WKC.wav"
+# icon = "NOE.png"
+#
+# [[start_sounds]]
+# name = "Lasberg 2016"
+# wav = "Angriff_Lasberg.wav"
+# icon = "Lasberg.png"
+#
+# [[start_sounds]]
+# name = "Lasberg 2017"
+# wav = "lakup-2017.wav"
+# icon = "Lasberg.png"
+#
+# [[start_sounds]]
+# name = "Staffellauf 2012"
+# wav = "Staffellauf_Start_Aktiv_2012.wav"
+# icon = "OOE_Staffel.png"

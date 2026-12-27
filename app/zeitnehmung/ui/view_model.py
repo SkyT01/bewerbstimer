@@ -1,23 +1,13 @@
-"""Plain data the main window renders. Built by the app from controller state."""
+"""Plain data the main window renders. Built by the session from controller state."""
 
 from dataclasses import dataclass, field
-from enum import Enum
 from pathlib import Path
 from typing import Optional
 
+from ..rating import Rating
+from ..run_controller import Phase
 
-class Phase(Enum):
-    IDLE = "idle"
-    START_SOUND = "start_sound"
-    RUNNING = "running"
-    FINISHED = "finished"
-
-
-class Rating(Enum):
-    GOOD = "good"                 # d < T - m
-    BAD = "bad"                   # d > T + m
-    BETTER_THAN_MEAN = "better"   # inside band and below mean
-    NEUTRAL = "neutral"           # inside band, not below mean
+__all__ = ["Phase", "Rating", "RunRow", "ScreenState", "format_time", "format_delta"]
 
 
 @dataclass(frozen=True)
@@ -48,7 +38,10 @@ class ScreenState:
     start_progress: float = 0.0                   # 0..1 while the start command plays
     last_rating: Optional[Rating] = None
     last_is_best: bool = False
+    shown_run: Optional[int] = None               # run the result line describes
+    next_run: int = 1                             # id the next valid run will get
     notice: str = ""                              # config or asset problem, shown as banner
+    info: str = ""                                # short status, e.g. "Lauf abgebrochen"
 
 
 def format_time(ms: Optional[int]) -> str:
