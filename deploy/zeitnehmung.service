@@ -2,7 +2,8 @@
 # Installed and enabled by deploy/install.sh. Useful commands:
 #   sudo systemctl restart zeitnehmung      restart the app
 #   sudo systemctl stop zeitnehmung         stop (screen stays black)
-#   journalctl -u zeitnehmung -b            log since boot
+#   journalctl -b -t zeitnehmung            app log since boot
+#   journalctl -b -u zeitnehmung            service start/stop/restart
 # Maintenance console without stopping the app: Ctrl+Alt+F2 (USB keyboard).
 [Unit]
 Description=Zeitnehmung Bewerbsgruppe Rainbach (kiosk)
@@ -30,6 +31,12 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 # /opt/zeitnehmung is read-only for timer: give it /run/zeitnehmung instead.
 RuntimeDirectory=zeitnehmung
 Environment=LG_WD=/run/zeitnehmung
+# Use lgpio only: otherwise gpiozero silently falls back to other pin factories
+# and reports their error (e.g. EINVAL from sysfs) instead of the real one.
+Environment=GPIOZERO_PIN_FACTORY=lgpio
+# PAM moves the processes into a login session scope, so "journalctl -u" does
+# not show the app log; a fixed tag does: journalctl -b -t zeitnehmung
+SyslogIdentifier=zeitnehmung
 ExecStart=/usr/bin/cage -s -- /usr/bin/python3 /opt/zeitnehmung/app/main.py --kiosk
 Restart=always
 RestartSec=2

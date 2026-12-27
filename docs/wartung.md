@@ -97,8 +97,9 @@ Etwa einmal pro Saison, vor dem ersten Training:
 ## Logs ansehen
 
 ```sh
-journalctl -u zeitnehmung -b          # Log der App seit dem letzten Start
-journalctl -u zeitnehmung -f          # live mitlesen
+journalctl -b -t zeitnehmung          # Log der App seit dem letzten Start
+journalctl -f -t zeitnehmung          # live mitlesen
+journalctl -b -u zeitnehmung          # Start/Stopp/Neustart des Dienstes
 systemctl status zeitnehmung
 ```
 
@@ -109,7 +110,7 @@ systemctl status zeitnehmung
 | Bildschirm bleibt schwarz | HDMI, Auflösung | Kabel; `phase1/display_check.sh`; `video=`-Eintrag in `cmdline.txt` |
 | Regenbogen-Bild, kein Start | SD-Karte defekt oder leer | Ersatzkarte einlegen |
 | Blitzsymbol, Abstürze | Unterspannung | `vcgencmd get_throttled` (soll `0x0`), anderes Netzteil |
-| App startet nicht | Fehler in App/Konfiguration | `journalctl -u zeitnehmung -b` |
+| App startet nicht | Fehler in App/Konfiguration | `journalctl -b -t zeitnehmung` |
 | App startet ständig neu | Konfigurationsfehler | Log ansehen, `config.toml` prüfen |
 | Kein Ton | Lautstärke, falsches Gerät | `aplay -l`, `alsamixer`, `phase1/audio_test.py` |
 | Buzzer ohne Wirkung | Kabel, Stecker, Pin | `sudo systemctl stop zeitnehmung`, dann `phase1/buzzer_test.py` |
@@ -117,7 +118,7 @@ systemctl status zeitnehmung
 | Geisterklicks | Touch nicht deaktiviert | `phase1/touch_check.sh` (soll `LIBINPUT_IGNORE_DEVICE=1` zeigen) |
 | Maus geht nicht | udev-Regel trifft Maus | Regel in `/etc/udev/rules.d/99-ignore-touchscreen.rules` prüfen |
 | Zeiten nach Neustart weg | Datenpartition nicht gemountet | `findmnt /data` |
-| Nur blinkender Cursor | Dienst läuft nicht | `systemctl status zeitnehmung`, `journalctl -u zeitnehmung -b` |
+| Nur blinkender Cursor | Dienst läuft nicht | `systemctl status zeitnehmung`, `journalctl -b -u zeitnehmung` |
 | Konsole nötig, App läuft | – | USB-Tastatur, Strg+Alt+F2 (zurück: Strg+Alt+F1) oder SSH |
 
 ## Notfall: Altsystem verwenden

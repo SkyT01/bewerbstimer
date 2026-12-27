@@ -45,7 +45,7 @@ Erwartet: `timer` in den Gruppen `gpio audio video input render`;
 sudo systemctl start zeitnehmung
 sleep 10
 systemctl status zeitnehmung --no-pager
-journalctl -u zeitnehmung -b --no-pager -n 40
+journalctl -b -t zeitnehmung --no-pager -n 40
 ```
 
 | Nr. | Prüfung | Erwartet |
@@ -83,7 +83,8 @@ bedienbar ist.
 Danach per SSH (Fehler beim ersten Start, offen aus Phase 2):
 
 ```sh
-journalctl -u zeitnehmung -b --no-pager -n 40
+journalctl -b -u zeitnehmung --no-pager -n 20
+journalctl -b -t zeitnehmung --no-pager -n 40
 ```
 
 ## 6. Ergebnisse
