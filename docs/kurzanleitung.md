@@ -6,7 +6,9 @@ Version 2.0. Für das Altsystem siehe [altsystem.md](altsystem.md).
 ## Aufbauen
 
 1. Koffer öffnen, Buzzer-Kabel anstecken, Maus anstecken.
-2. Netzteil anstecken. Der Pi startet von selbst, nach ca. 1 Minute erscheint
+2. Lautsprecher einschalten: nur leichtes Rauschen hörbar, kein Ton (einen
+   Ton gibt es nur beim Ausschalten).
+3. Netzteil anstecken. Der Pi startet von selbst, nach ca. 1 Minute erscheint
    die Zeitnehmung. Kein Einschaltknopf nötig.
 
 ## Lauf
@@ -43,7 +45,8 @@ Bestzeit zählt nur Läufe ohne Fehler, der Mittelwert zählt alle Läufe.
 
 ## Abbauen
 
-Netzstecker ziehen. Die Zeiten sind dann schon gespeichert.
+Netzstecker ziehen, Lautsprecher ausschalten (Ton beim Ausschalten ist
+normal). Die Zeiten sind dann schon gespeichert.
 
 ## Wenn etwas nicht geht
 
@@ -51,7 +54,7 @@ Netzstecker ziehen. Die Zeiten sind dann schon gespeichert.
 |---|---|
 | Bildschirm schwarz | Netzteil prüfen, HDMI-Kabel prüfen, 1 Minute warten |
 | Gelbe Leiste oben | Text lesen; „Buzzer nicht verfügbar“: Stecker prüfen, START/STOP am Bildschirm geht immer; „Datenpartition fehlt“ oder „… nur im Arbeitsspeicher“: Zeitnahme geht, Zeiten werden aber nicht gespeichert – Technik verständigen |
-| Kein Ton | Lautsprecher-Kabel und -Lautstärke prüfen |
+| Kein Ton | Lautsprecher eingeschaltet (leichtes Rauschen)? Kabel und Lautstärke prüfen |
 | Buzzer reagiert nicht | Buzzer-Stecker prüfen; START/STOP am Bildschirm geht immer |
 | App hängt | Netzstecker ziehen, 5 s warten, wieder anstecken |
 

@@ -8,11 +8,15 @@ sind jeweils angegeben.
 
 1. Buzzer-Kabel, USB-Maus und Lautsprecher anschließen (siehe
    [Hardware](hardware.md)).
-2. Netzteil anstecken. Der Raspberry Pi startet direkt in die Zeitnehmung
+2. **Lautsprecher einschalten.** Eingeschaltet ist nur ein leichtes Rauschen
+   zu hören, kein Ton. Einen Ton gibt der Lautsprecher nur beim
+   **Ausschalten** von sich. Ohne eingeschalteten Lautsprecher fehlen
+   Startbefehl und Bewertungstöne.
+3. Netzteil anstecken. Der Raspberry Pi startet direkt in die Zeitnehmung
    (Vollbild, kein Desktop). Stürzt die App
    ab, startet sie nach wenigen Sekunden von selbst neu (neue Übung, die
    bisherigen Zeiten sind gespeichert).
-3. Der Touchscreen ist **absichtlich deaktiviert** (er löste früher
+4. Der Touchscreen ist **absichtlich deaktiviert** (er löste früher
    Geisterklicks aus). Bedienung mit der Maus; eine USB-Tastatur ist optional
    (Leertaste = Buzzer).
 
@@ -135,7 +139,8 @@ Dateien (siehe [Wartung](wartung.md#zeiten-sichern)).
 
 ## 8. Ausschalten
 
-Netzstecker ziehen. Die Zeiten werden sofort gespeichert. Ab Phase 4 ist das
-System zusätzlich schreibgeschützt, dann ist hartes Ausschalten auch für das
-Betriebssystem sicher (wird in Phase 4 getestet). *Altsystem:* hartes
+Netzstecker ziehen und Lautsprecher ausschalten (dabei ist ein Ton zu hören).
+Die Zeiten werden sofort gespeichert. Das System ist schreibgeschützt, hartes
+Ausschalten ist auch für das Betriebssystem sicher (Stromausfall-Test
+bestanden). *Altsystem:* hartes
 Ausschalten konnte die SD-Karte beschädigen, Zeiten gingen verloren.
