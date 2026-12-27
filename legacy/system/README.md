@@ -60,7 +60,7 @@ Crontab: `pi` mit `@reboot /home/start.sh`, `root` mit
 `@reboot /home/pi/Desktop/start.sh` (Datei existiert nicht).
 
 **Nicht archiviert:** `wpa_supplicant.conf` (8 WLAN-Netze mit Passwörtern),
-Passwort-Dateien, die Node.js-Version (`pywork/NODE*`) und das
+Passwort-Dateien, die Node.js-Version (`pywork/NODE*`, bewusst nicht archiviert, nicht benötigt) und das
 Touch-Treiberpaket.
 
 ## Ablauf im Betrieb
