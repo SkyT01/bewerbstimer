@@ -16,7 +16,7 @@ REPO_ASSETS = Path(__file__).resolve().parents[2] / "assets"
 class Timing:
     min_valid_s: int = 10
     rearm_ms: int = 500
-    audio_latency_ms: int = 0
+    audio_latency_ms: int = 30   # measured on the Pi 2B (O4)
 
 
 @dataclass
@@ -43,6 +43,11 @@ class Audio:
 @dataclass
 class Storage:
     data_dir: str = "/data/zeitnehmung"
+
+
+@dataclass
+class Export:
+    helper: str = "/usr/local/sbin/zeitnehmung-usb"   # run with sudo -n (deploy/sudoers)
 
 
 @dataclass
@@ -73,6 +78,7 @@ class Config:
     gpio: Gpio = field(default_factory=Gpio)
     audio: Audio = field(default_factory=Audio)
     storage: Storage = field(default_factory=Storage)
+    export: Export = field(default_factory=Export)
     paths: Paths = field(default_factory=Paths)
     start_sounds: list = field(default_factory=_default_sounds)
 
@@ -86,7 +92,7 @@ class Config:
 
 
 _SECTIONS = {"timing": Timing, "rating": RatingCfg, "gpio": Gpio, "audio": Audio,
-             "storage": Storage, "paths": Paths}
+             "storage": Storage, "export": Export, "paths": Paths}
 
 
 def config_path() -> Path:

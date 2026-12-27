@@ -15,8 +15,8 @@ Raspbian Jessie, 2015–2020).
 |---|---|---|
 | 0 | Altsystem sichern (SD-Karten-Image) | erledigt (2026-12-26) |
 | 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Pilztaster messen, sobald verfügbar |
-| 2 | Neue Timer-App (am Mac entwickelt) | in Arbeit (seit 2026-12-27): Oberfläche, Kernlogik mit Tests, Verdrahtung am Mac lauffähig |
-| 3 | Kiosk-Betrieb am Pi (systemd + cage) | geplant |
+| 2 | Neue Timer-App (am Mac entwickelt) | erledigt (2026-12-27): läuft am Koffer, Buzzer und Töne OK |
+| 3 | Kiosk-Betrieb am Pi (systemd + cage), USB-Export | in Arbeit (seit 2026-12-27): gebaut, Test am Koffer offen |
 | 4 | Härtung (Read-only-Root, Datenpartition) | geplant |
 | 5 | Praxistest beim Training | geplant |
 
@@ -28,21 +28,18 @@ Dokumentation mit **[geplant]** markiert.
 - Der Pi im Koffer ist eingerichtet wie in [Installation](docs/installation.md)
   Abschnitte 1–4 beschrieben (Raspbian 13 trixie, Display-Eintrag in
   `cmdline.txt`, Touch-Regel). Phase-1-Skripte liegen dort in `~/zeitnehmung`.
-- Alle Entscheidungen bis E21 stehen in
+- Alle Entscheidungen bis E23 stehen in
   [Entscheidungen](docs/entscheidungen.md); offen sind O3, O4, O7, O8, O10,
   O11, O14.
-- **Phase 2 läuft** (Freigabe 2026-12-27). Erledigt: Oberfläche (helles
-  Design für den Einsatz im Freien), Kernlogik mit 70 Tests, App am Mac
-  lauffähig (siehe [Entwicklung](docs/entwicklung.md), „App am Mac starten“).
-  Offen:
-  1. ~~Alte Startbefehle übernehmen~~ Vorbereitet 2026-12-27: alle neun
-     Befehle mit 44,1 kHz, BBL 2018, lakup 2017 und Staffellauf 2012
-     zugeschnitten (siehe [QUELLEN](assets/audio/QUELLEN.md)). **Offen:**
-     Schnittpunkte dieser drei am Koffer anhören, Latenz neu messen (O4).
-  2. ~~Erster Test der App am Koffer~~ Erledigt 2026-12-27: App läuft unter
-     cage auf dem Pi 2B, Buzzer und Töne OK (siehe
-     [Test am Koffer](docs/test-koffer-phase2.md)); CPU 40 % eines Kerns, 52 °C.
-  3. ~~Dokumentation nachziehen~~ Erledigt 2026-12-27 (Architektur, Bedienung, Kurzanleitung). USB-Export folgt in Phase 3.
+- **Phase 2 erledigt** (2026-12-27): Oberfläche (helles Design für den
+  Einsatz im Freien), Kernlogik mit Tests, App läuft unter cage auf dem Pi 2B
+  (CPU 40 % eines Kerns, 52 °C, siehe [Test Phase 2](docs/test-koffer-phase2.md)),
+  alle neun Startbefehle mit 44,1 kHz am Koffer angehört, Audio-Latenz 30 ms
+  (O4).
+- **Phase 3 läuft** (Freigabe 2026-12-27). Gebaut und am Mac getestet
+  (86 Tests): Kiosk-Dienst `zeitnehmung.service`, `deploy/install.sh`,
+  USB-Export (E22, E23). **Offen:** Test am Koffer nach
+  [Test Phase 3](docs/test-koffer-phase3.md).
 - Sobald die Pilztaster verfügbar sind: `phase1/buzzer_test.py` damit
   wiederholen (O3).
 
@@ -61,6 +58,7 @@ Dokumentation mit **[geplant]** markiert.
 | [Altsystem V1.13](docs/altsystem.md) | Technik | Dokumentation des alten Java-Systems |
 | [Hardwaretest Phase 1](phase1/README.md) | Technik | Ablauf und Skripte für den ersten Test am Koffer |
 | [Test am Koffer Phase 2](docs/test-koffer-phase2.md) | Technik | App am Koffer testen, Ergebnisse (CPU, Temperatur) |
+| [Test am Koffer Phase 3](docs/test-koffer-phase3.md) | Technik | Installation, Autostart, Absturz-Neustart, USB-Export |
 | [Projektplan](PLAN.md) | Entwicklung | Ursprünglicher Plan (englisch) |
 | [Änderungsprotokoll](CHANGELOG.md) | alle | Versionen und Änderungen |
 
@@ -78,7 +76,7 @@ assets/audio/original/  Unveränderte Originale der Startbefehle
 assets/fonts/        Schrift Barlow (SIL Open Font License)
 assets/img/          Wappen (PNG)
 tools/               Startbefehle zuschneiden, UI-Bildschirmfotos, Pi-Umgebungsprüfung
-deploy/              Konfigurationsvorlage, Test-Unit; [geplant] Kiosk-Dienst, Installationsskript
+deploy/              install.sh, Kiosk-Dienst, Konfigurationsvorlage, USB-Helfer, Test-Unit
 tests/               Unit-Tests (pytest), Testdaten in tests/data/
 ```
 

@@ -35,16 +35,36 @@ shasum -a 256 -c zeitnehmung_JJJJ-MM-TT.img.sha256
 
 Ablageort: **[eintragen]** (derzeit lokal auf dem Mac des Entwicklers).
 
-## Zeiten sichern **[geplant]**
+## Zeiten sichern
 
-- Zeiten liegen in `/data/zeitnehmung/` als CSV (eine Zeile pro Lauf).
-- Export über den Button **Export USB** (siehe [Bedienung](bedienung.md)).
-- Alternativ per SSH: `scp <benutzer>@zeitnehmung.local:/data/zeitnehmung/*.csv .`
+- Zeiten liegen in `/data/zeitnehmung/uebung_NNNN.csv` (Ereignisprotokoll,
+  Aufbau siehe [Architektur](architektur.md#7-datenablage)).
+- Export über den Button **USB-EXPORT** (siehe
+  [Bedienung](bedienung.md#7-zeiten-exportieren)).
+- Alternativ per SSH (Mac): `scp '<benutzer>@bwgtime.local:/data/zeitnehmung/*.csv' .`
 
-## Konfiguration ändern **[geplant]**
+USB-Export von Hand prüfen (SSH, Stick steckt):
+
+```sh
+sudo -u timer sudo -n /usr/local/sbin/zeitnehmung-usb mount     # prints /run/zeitnehmung-usb
+ls -l /run/zeitnehmung-usb
+sudo -u timer sudo -n /usr/local/sbin/zeitnehmung-usb unmount
+```
+
+## Konfiguration ändern
 
 Datei `/etc/zeitnehmung/config.toml` (Aufbau siehe
-[Architektur](architektur.md#6-konfiguration)). Bei aktivem Read-only-Root:
+[Architektur](architektur.md#6-konfiguration)), danach
+`sudo systemctl restart zeitnehmung`.
+
+`deploy/install.sh` überschreibt diese Datei nicht. Hat sich die Vorlage im
+Repository geändert (z. B. neuer Startbefehl), legt es sie als
+`/etc/zeitnehmung/config.toml.new` daneben. Übernehmen:
+`sudo ./deploy/install.sh --replace-config` (alte Datei →
+`config.toml.bak`; eigene Änderungen danach wieder eintragen) oder von Hand
+zusammenführen.
+
+Ab Phase 4 (Read-only-Root) zusätzlich:
 
 ```sh
 sudo raspi-config        # Overlay File System deaktivieren, Neustart
@@ -65,8 +85,9 @@ sudo raspi-config        # Overlay wieder aktivieren, Neustart
    oder zu spät: `--end-s <sekunden>` angeben.
 3. Herkunft und Schnittpunkt in `assets/audio/QUELLEN.md` eintragen, Wappen
    (PNG) nach `assets/img/`, Eintrag in `config.toml` unter `[[start_sounds]]`.
-4. Auf den Pi bringen (`git pull`, `sudo ./deploy/install.sh`) und App neu
-   starten.
+4. Auf den Pi bringen (`git pull`, dann
+   `sudo ./deploy/install.sh --replace-config`, siehe oben). Der Dienst
+   startet dabei neu.
 
 ## Updates
 
@@ -102,6 +123,11 @@ systemctl status zeitnehmung
 | Geisterklicks | Touch nicht deaktiviert | `phase1/touch_check.sh` (soll `LIBINPUT_IGNORE_DEVICE=1` zeigen) |
 | Maus geht nicht | udev-Regel trifft Maus | Regel in `/etc/udev/rules.d/99-ignore-touchscreen.rules` prüfen |
 | Zeiten nach Neustart weg | Datenpartition nicht gemountet | `findmnt /data` |
+| Nur blinkender Cursor | Dienst läuft nicht | `systemctl status zeitnehmung`, `journalctl -u zeitnehmung -b` |
+| „Kein USB-Stick gefunden“ | Stick NTFS/ext4 oder nicht erkannt | `lsblk -f` (soll `vfat` oder `exfat` zeigen); Stick am Mac/PC als FAT32 oder exFAT formatieren |
+| „USB-Export nicht möglich (Helfer fehlt)“ | Helfer oder sudo-Regel fehlt | `sudo ./deploy/install.sh` erneut; Test siehe „Zeiten sichern“ |
+| „Stick nicht abziehen“ | Aushängen fehlgeschlagen | `journalctl -u zeitnehmung -b`; Koffer ausschalten, dann abziehen |
+| Konsole nötig, App läuft | – | USB-Tastatur, Strg+Alt+F2 (zurück: Strg+Alt+F1) oder SSH |
 
 ## Notfall: Altsystem verwenden
 

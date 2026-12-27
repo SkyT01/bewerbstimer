@@ -25,6 +25,9 @@ better_than_mean = "anton.wav"
 [storage]
 data_dir = "/data/zeitnehmung"
 
+[export]
+helper = "/usr/local/sbin/zeitnehmung-usb"   # mounts the USB stick (root, via sudo)
+
 # [paths]
 # assets_dir = "/home/pi/zeitnehmung/assets"   # default: assets/ next to app/
 

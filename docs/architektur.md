@@ -1,9 +1,11 @@
 # Architektur der Timer-App
 
-Stand: Phase 2 (2026-12-27). Die App läuft am Mac und am Koffer (unter cage,
-siehe [Test am Koffer](test-koffer-phase2.md)). Noch offen: fester
-Kiosk-Dienst und USB-Export (Phase 3), Härtung (Phase 4). Entscheidungen und
-ihre Begründung stehen in [entscheidungen.md](entscheidungen.md).
+Stand: Phase 3 (2026-12-27). Die App läuft am Mac und am Koffer (unter cage,
+siehe [Test am Koffer](test-koffer-phase2.md)); Kiosk-Dienst, Installation und
+USB-Export sind gebaut (Abschnitte 7 und 11), der Test am Koffer steht aus
+([Test Phase 3](test-koffer-phase3.md)). Noch offen: Härtung (Phase 4).
+Entscheidungen und ihre Begründung stehen in
+[entscheidungen.md](entscheidungen.md).
 
 ## 1. Überblick
 
@@ -27,11 +29,13 @@ ihre Begründung stehen in [entscheidungen.md](entscheidungen.md).
 | `session.py` | verbindet alles, erzeugt den Anzeigezustand (`ScreenState`) | nein |
 | `sound.py` | WAV-Dauer, Wiedergabe über `aplay` (Mac: `afplay`) | nein |
 | `gpio_input.py` | Buzzer über gpiozero, Zeitstempel im Callback | nein |
+| `export.py` | USB-Export: lesbare Tabellen, Übersicht, Rohdaten (E22) | nein |
+| `usb_export.py` | Ablauf Einhängen → Export → Aushängen über den Root-Helfer (E23) | nein |
 | `ui/view_model.py` | `ScreenState`, Zeitformat | nein |
 | `ui/theme.py` | Farben, Schriften, Qt-Stil | ja |
 | `ui/widgets.py` | große Zeit, Zeitenliste, Startbefehl-Auswahl | ja |
 | `ui/main_window.py` | Hauptfenster 1024×600, Lösch-Rückfrage | ja |
-| `app/main.py` | Start, Verdrahtung, 30-fps-Timer, Kommandozeile | ja |
+| `app/main.py` | Start, Verdrahtung, 30-fps-Timer, Export im Hintergrund-Thread, Kommandozeile | ja |
 
 Alles außer `ui/` und `main.py` ist ohne Qt und ohne Hardware testbar; die
 Zeit wird immer als Parameter übergeben (`time.monotonic_ns()`). Tests: siehe
@@ -195,11 +199,12 @@ Vorlage mit allen Werten und Kommentaren: [`deploy/config.toml`](../deploy/confi
 
 | Abschnitt | Werte (Standard) |
 |---|---|
-| `[timing]` | `min_valid_s` (10), `rearm_ms` (500), `audio_latency_ms` (0, O4) |
+| `[timing]` | `min_valid_s` (10), `rearm_ms` (500), `audio_latency_ms` (30, O4) |
 | `[rating]` | `threshold_default_s` (40), `threshold_min_s` (15), `threshold_max_s` (60), `margin_s` (3) |
 | `[gpio]` | `buzzer_bcm` (24) |
 | `[audio]` | `device` (`plughw:CARD=Headphones`), `good`, `bad`, `better_than_mean` |
 | `[storage]` | `data_dir` (`/data/zeitnehmung`), Kommandozeile `--data-dir` hat Vorrang |
+| `[export]` | `helper` (`/usr/local/sbin/zeitnehmung-usb`); Kommandozeile `--export-dir` schreibt stattdessen in einen Ordner (Entwicklung) |
 | `[paths]` | `assets_dir` (Standard: `assets/` neben `app/`) |
 | `[[start_sounds]]` | je Befehl `name`, `wav`, `icon` |
 
@@ -252,7 +257,32 @@ Einlesen (`results.load_practice`) wird der Zustand aus den Ereignissen
 rekonstruiert; unvollständige oder fehlerhafte Zeilen (z. B. abgerissene
 letzte Zeile nach Stromausfall) werden übersprungen.
 
-Export auf USB-Stick: **[geplant, Phase 3]**.
+### USB-Export (E22, E23)
+
+Ablauf nach Klick auf USB-EXPORT (nur ohne laufenden Lauf, im
+Hintergrund-Thread; Zeitnahme und Buzzer arbeiten weiter):
+
+1. `sudo -n /usr/local/sbin/zeitnehmung-usb mount`: sucht unter
+   `/dev/disk/by-id/usb-*` die erste FAT32- oder exFAT-Partition (auch ohne
+   Partitionstabelle), hängt sie unter `/run/zeitnehmung-usb` ein, Besitzer
+   ist der Benutzer der App (`uid=`/`gid=`), `noexec,nosuid,nodev`. Ein noch
+   eingehängter alter Stick wird vorher ausgehängt. Exit 2 = kein Stick.
+2. Die App (als `timer`) schreibt einen neuen Ordner
+   `zeitnehmung/export_NNN` (`export.py`):
+   - `uebersicht.csv`: Übung; Läufe; davon mit Fehler; Bestzeit ohne Fehler;
+     Mittelwert (E17).
+   - `uebung_NNNN.csv`: Lauf; Zeit (s); Fehler; Startbefehl (Name aus der
+     Konfiguration, sonst Dateiname, `ohne Startbefehl` bei Startton AUS);
+     Zielzeit. Gelöschte Läufe fehlen. Zeiten auf Hundertstel abgeschnitten
+     wie in der Anzeige.
+   - `rohdaten/uebung_NNNN.csv`: unveränderte Kopie.
+   - Format: `;`, Dezimalkomma, UTF-8 mit BOM, CRLF (Excel).
+3. `sudo -n … unmount`: `sync`, `umount`. Erst danach meldet die App
+   „… Stick abziehen“. Schlägt das Aushängen fehl: „Stick nicht abziehen“.
+
+Die sudo-Regel (`deploy/sudoers`) erlaubt `timer` genau diese zwei Aufrufe.
+Endet der Export während eines Laufs, wird die Meldung nur protokolliert
+(die Ergebniszeile des Laufs hat Vorrang).
 
 ## 8. Ton
 
@@ -276,15 +306,18 @@ app/
 assets/
   audio/  audio/original/  fonts/  img/
 deploy/
-  config.toml                  Konfigurationsvorlage
-  zeitnehmung-dev@.service     Test-Unit (Phase 2, nicht beim Booten aktiv)
+  install.sh                   Installation/Update auf dem Pi (Abschnitt 11)
+  config.toml                  Konfigurationsvorlage -> /etc/zeitnehmung/
+  zeitnehmung.service          Kiosk-Dienst (beim Booten aktiv)
+  zeitnehmung-usb              Root-Helfer für den USB-Stick -> /usr/local/sbin/
+  sudoers                      sudo-Regel für den Helfer -> /etc/sudoers.d/zeitnehmung
+  zeitnehmung-dev@.service     Test-Unit (startet aus ~/zeitnehmung, nicht beim Booten)
   run-dev.sh                   Start-Skript der Test-Unit (protokolliert Umgebung)
 tests/                         pytest, Testdaten in tests/data/
 tools/
   trim_start_sound.py  ui_mockup.py  pi_env_check.py
 ```
 
-Kiosk-Dienst, Installationsskript und udev-Regel folgen in Phase 3.
 
 ## 10. Laufzeitumgebung
 
@@ -296,4 +329,35 @@ Kiosk-Dienst, Installationsskript und udev-Regel folgen in Phase 3.
 | Anzeige | `cage` (Wayland-Kiosk), Fallback Qt `eglfs` | cage funktioniert |
 | GPIO | `gpiozero` + `lgpio` aus apt | OK |
 | Ton | `aplay` (alsa-utils) | OK |
-| Start | systemd | Test-Unit von Hand; Kiosk-Dienst in Phase 3 |
+| Start | systemd, `zeitnehmung.service` | gebaut, Test am Koffer offen |
+
+## 11. Kiosk-Betrieb (E23)
+
+| Was | Wo |
+|---|---|
+| App (nur lesbar) | `/opt/zeitnehmung/app`, `/opt/zeitnehmung/assets`, Version in `/opt/zeitnehmung/VERSION`; Vorversion `/opt/zeitnehmung.old` |
+| Konfiguration | `/etc/zeitnehmung/config.toml` (`ZEITNEHMUNG_CONFIG` im Dienst) |
+| Zeiten | `/data/zeitnehmung/uebung_NNNN.csv` (gehört `timer`) |
+| Benutzer | `timer`: normaler Benutzer ohne Login-Shell und Passwort; Gruppen `gpio audio video input render` |
+| Dienst | `zeitnehmung.service`: `User=timer`, `PAMName=login`, `TTYPath=/dev/tty1`, `cage -s -- python3 /opt/zeitnehmung/app/main.py --kiosk` |
+
+Dienst-Details:
+
+- `Conflicts=getty@tty1.service`; `install.sh` schaltet `getty@tty1` ab. Die
+  Konsolen tty2–tty6 bleiben (Strg+Alt+F2, cage `-s` erlaubt den Wechsel).
+- `After=systemd-user-sessions.service`: vorher verweigert PAM
+  (`/run/nologin`) die Sitzung.
+- `Restart=always`, `RestartSec=2`, `StartLimitIntervalSec=0`: startet nach
+  jedem Absturz neu und gibt nie auf. Ein Neustart beginnt eine neue Übung
+  (E20).
+- `PYTHONDONTWRITEBYTECODE=1`: kein `__pycache__` zur Laufzeit; `install.sh`
+  übersetzt die Module vorab (später ist das Dateisystem schreibgeschützt).
+- `timer` ist bewusst **kein** Systembenutzer (UID ≥ 1000) wie das Konto, mit
+  dem der Test in Phase 2 lief. [Vermutung] Bei Systembenutzern könnte logind
+  der Sitzung keinen Sitz (`seat0`) zuordnen; nicht geprüft.
+
+Erster Start der Test-Unit in Phase 2 (Dienst sofort „Deactivated
+successfully“, ohne PAM-Sitzung im Log): Ursache nicht geklärt. [Vermutung]
+systemd lief noch mit einer älteren Fassung der Unit-Datei; nach erneutem
+Kopieren und `daemon-reload` lief sie. `install.sh` führt `daemon-reload`
+immer aus, und `Restart=always` würde ein sofortiges Ende abfangen.

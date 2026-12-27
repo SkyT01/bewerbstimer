@@ -1,16 +1,17 @@
 # Bedienungsanleitung
 
-Gilt für das neue System ab Version 2.0. Stand: Phase 2 (2026-12-27) – die
-App läuft am Koffer, der automatische Start beim Einschalten folgt in
-Phase 3 (bis dahin startet die Technik die App von Hand). Abweichungen zum
-Altsystem V1.13 sind jeweils angegeben.
+Gilt für das neue System ab Version 2.0. Stand: Phase 3 (2026-12-27) – die
+App startet beim Einschalten automatisch. Abweichungen zum Altsystem V1.13
+sind jeweils angegeben.
 
 ## 1. Inbetriebnahme
 
 1. Buzzer-Kabel, USB-Maus und Lautsprecher anschließen (siehe
    [Hardware](hardware.md)).
 2. Netzteil anstecken. Der Raspberry Pi startet direkt in die Zeitnehmung
-   (Vollbild, kein Desktop). **[Phase 3]**
+   (Vollbild, kein Desktop). Stürzt die App
+   ab, startet sie nach wenigen Sekunden von selbst neu (neue Übung, die
+   bisherigen Zeiten sind gespeichert).
 3. Der Touchscreen ist **absichtlich deaktiviert** (er löste früher
    Geisterklicks aus). Bedienung mit der Maus; eine USB-Tastatur ist optional
    (Leertaste = Buzzer).
@@ -126,16 +127,32 @@ Befehl („Startbefehl 2 / 9“). Die Liste der Befehle steht in der
 Konfigurationsdatei (siehe [Wartung](wartung.md#neuen-startbefehl-hinzufügen)).
 Ist Startton AUS, erscheint das Feld blass.
 
-## 7. Zeiten exportieren **[geplant, Phase 3]**
+## 7. Zeiten exportieren
 
-1. USB-Stick (FAT32) anstecken.
-2. **USB-EXPORT** klicken. Alle gespeicherten Übungen werden als CSV-Dateien
-   (`uebung_0001.csv`, … – ohne Datum, der Pi hat keine Uhr) auf den Stick
-   geschrieben.
-3. Meldung „Export fertig“ abwarten, dann Stick abziehen.
+1. USB-Stick (FAT32 oder exFAT, wie neu gekauft) anstecken.
+2. **USB-EXPORT** klicken (nicht während eines Laufs möglich). Es erscheint
+   „USB-Export läuft …“.
+3. Meldung abwarten, z. B. „12 Übungen → export_003 – Stick abziehen“. Der
+   Stick ist dann bereits ausgehängt und kann sofort abgezogen werden.
 
-Derzeit zeigt der Knopf nur „USB-Export folgt in Phase 3“. Gedacht ist ein
-Export pro Saison (E20). Die Dateien bleiben danach auf der SD-Karte.
+Auf dem Stick entsteht bei jedem Export ein **neuer** Ordner
+`zeitnehmung/export_001`, `export_002`, … (nichts wird überschrieben):
+
+| Datei | Inhalt |
+|---|---|
+| `uebersicht.csv` | eine Zeile pro Übung: Läufe, davon mit Fehler, Bestzeit ohne Fehler, Mittelwert |
+| `uebung_0001.csv`, … | alle Läufe einer Übung: Lauf, Zeit, Fehler, Startbefehl, Zielzeit |
+| `rohdaten/` | die Originaldateien der SD-Karte (für die Technik) |
+
+Die Dateien öffnen sich direkt in Excel (Dezimalkomma). Sie haben kein Datum
+(der Pi hat keine Uhr, E19); die Übungsnummer ist fortlaufend. Gedacht ist
+ein Export pro Saison (E20). Die Dateien bleiben danach auf der SD-Karte.
+
+| Meldung | Bedeutung |
+|---|---|
+| Kein USB-Stick gefunden (FAT32/exFAT) | Stick nicht erkannt oder anders formatiert (z. B. NTFS) |
+| Export fehlgeschlagen (Stick voll oder defekt?) | Schreiben ging nicht; anderen Stick versuchen |
+| Stick nicht abziehen – Auswerfen fehlgeschlagen | Technik verständigen oder Koffer ausschalten, dann abziehen |
 
 ## 8. Ausschalten
 

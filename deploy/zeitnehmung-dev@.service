@@ -9,7 +9,7 @@
 [Unit]
 Description=Zeitnehmung test run for user %i (cage, not enabled at boot)
 After=systemd-user-sessions.service sound.target
-Conflicts=getty@tty1.service
+Conflicts=getty@tty1.service zeitnehmung.service
 
 [Service]
 User=%i

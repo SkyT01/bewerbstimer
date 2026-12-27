@@ -7,6 +7,13 @@ unterscheiden.
 ## [Unveröffentlicht]
 
 ### Hinzugefügt
+- Phase 3: Kiosk-Dienst `deploy/zeitnehmung.service` (Benutzer `timer`,
+  cage, Neustart nach Absturz), `deploy/install.sh` (App nach
+  `/opt/zeitnehmung`, Konfiguration nach `/etc/zeitnehmung` ohne lokale
+  Änderungen zu überschreiben, Daten in `/data/zeitnehmung`, Touch-Regel),
+  USB-Export (lesbare Tabellen, Übersicht und Rohdaten in neuem Ordner
+  `zeitnehmung/export_NNN`; Ein-/Aushängen über `zeitnehmung-usb` per sudo),
+  Kommandozeile `--export-dir`. 86 Unit-Tests.
 - Timer-App Phase 2 (`app/`): Oberfläche 1024×600 (helles, kontrastreiches
   Design, Schrift Barlow unter OFL in `assets/fonts/`), Zeitenliste in zwei
   Spalten, Löschen mit Rückfrage; Kernlogik ohne Qt (Entprellung,
@@ -30,6 +37,8 @@ unterscheiden.
   Buzzer-Verkabelung bestätigt. Bluetooth-Stick entfernt.
 
 ### Geändert
+- `audio_latency_ms` = 30 (Standard und Vorlage), gemessen am Pi 2B (O4).
+- Test-Unit `zeitnehmung-dev@.service` beendet beim Start den Kiosk-Dienst.
 - Buzzer-Entprellung: statt fester Sperrzeit Neu-Scharfschalten nach 500 ms
   durchgehend HIGH (`rearm_ms`), Zeitstempel = erste Flanke.
 
@@ -37,7 +46,8 @@ unterscheiden.
 - E16 „Startton AUS“ bleibt; E17 Mittelwert mit allen Läufen, Bestzeit ohne
   Fehler-Läufe; E18 alle alten Startbefehle übernehmen; E19 kein Datum;
   E20 jeder App-Start = neue Übung (`uebung_000N.csv`), kein Button
-  „Neue Übung“, Export einmal pro Saison.
+  „Neue Übung“, Export einmal pro Saison; E21 letzter Lauf automatisch
+  markiert; E22 Exportformat; E23 Kiosk-Benutzer und USB-Helfer.
 
 ## Altsystem (Referenz)
 

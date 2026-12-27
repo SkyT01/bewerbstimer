@@ -1,0 +1,59 @@
+#!/bin/sh
+# Mount / unmount the USB export stick for the Zeitnehmung app.
+# Installed by deploy/install.sh as /usr/local/sbin/zeitnehmung-usb (root:root 0755).
+# The kiosk user may run exactly these two commands via sudo (deploy/sudoers):
+#   sudo -n /usr/local/sbin/zeitnehmung-usb mount     prints the mount point
+#   sudo -n /usr/local/sbin/zeitnehmung-usb unmount
+# Exit codes: 0 ok, 1 error, 2 no usable stick (FAT32 or exFAT on a USB disk).
+# The stick is mounted owned by the calling user, so the app writes the files
+# itself; nothing here touches file contents.
+
+set -eu
+
+MNT=/run/zeitnehmung-usb
+OWNER=${SUDO_USER:-timer}
+
+find_stick() {
+    # Whole disks with a partition table have no TYPE and are skipped; their
+    # partitions (...-part1) follow in the glob order. Superfloppy sticks
+    # (file system on the whole disk) are accepted as well.
+    for link in /dev/disk/by-id/usb-*; do
+        [ -e "$link" ] || continue
+        dev=$(readlink -f "$link")
+        fstype=$(blkid -o value -s TYPE "$dev" || true)
+        case "$fstype" in
+            vfat|exfat)
+                echo "$dev $fstype"
+                return 0
+                ;;
+        esac
+    done
+    return 1
+}
+
+case "${1:-}" in
+    mount)
+        # A stale mount (stick pulled without unmount, app crashed) is dropped first.
+        if mountpoint -q "$MNT"; then
+            umount "$MNT" || umount -l "$MNT"
+        fi
+        found=$(find_stick) || { echo "no FAT32/exFAT USB stick found" >&2; exit 2; }
+        dev=${found% *}
+        fstype=${found#* }
+        uid=$(id -u "$OWNER")
+        gid=$(id -g "$OWNER")
+        mkdir -p "$MNT"
+        mount -t "$fstype" -o "uid=$uid,gid=$gid,umask=022,noatime,nosuid,nodev,noexec" "$dev" "$MNT"
+        echo "$MNT"
+        ;;
+    unmount)
+        if mountpoint -q "$MNT"; then
+            sync
+            umount "$MNT"
+        fi
+        ;;
+    *)
+        echo "usage: $0 mount|unmount" >&2
+        exit 1
+        ;;
+esac

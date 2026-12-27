@@ -1,0 +1,3 @@
+# Installed by deploy/install.sh as /etc/sudoers.d/zeitnehmung (0440).
+# The kiosk user may mount and unmount the USB export stick, nothing else.
+timer ALL=(root) NOPASSWD: /usr/local/sbin/zeitnehmung-usb mount, /usr/local/sbin/zeitnehmung-usb unmount

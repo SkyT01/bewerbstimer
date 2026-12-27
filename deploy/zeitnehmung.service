@@ -1,0 +1,34 @@
+# Kiosk service: the timer app in cage on the case display, started at boot.
+# Installed and enabled by deploy/install.sh. Useful commands:
+#   sudo systemctl restart zeitnehmung      restart the app
+#   sudo systemctl stop zeitnehmung         stop (screen stays black)
+#   journalctl -u zeitnehmung -b            log since boot
+# Maintenance console without stopping the app: Ctrl+Alt+F2 (USB keyboard).
+[Unit]
+Description=Zeitnehmung Bewerbsgruppe Rainbach (kiosk)
+# /run/nologin is removed by systemd-user-sessions; PAM refuses logins before.
+After=systemd-user-sessions.service sound.target getty@tty1.service
+Conflicts=getty@tty1.service
+# Never give up restarting (the default limit stops after 5 starts in 10 s).
+StartLimitIntervalSec=0
+
+[Service]
+User=timer
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+WorkingDirectory=/opt/zeitnehmung
+Environment=ZEITNEHMUNG_CONFIG=/etc/zeitnehmung/config.toml
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/cage -s -- /usr/bin/python3 /opt/zeitnehmung/app/main.py --kiosk
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

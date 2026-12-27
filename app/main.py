@@ -11,13 +11,14 @@ import argparse
 import logging
 import signal
 import sys
+import threading
 import time
 from pathlib import Path
 
 from PyQt5.QtCore import QObject, Qt, QTimer, pyqtSignal
 from PyQt5.QtWidgets import QApplication
 
-from zeitnehmung import __version__, config
+from zeitnehmung import __version__, config, usb_export
 from zeitnehmung.gpio_input import BuzzerInput
 from zeitnehmung.rating import Rating
 from zeitnehmung.results import PracticeStore
@@ -40,10 +41,19 @@ class _BuzzerBridge(QObject):
     pressed = pyqtSignal(object)   # int ns, too large for a 32-bit int signal
 
 
+class _ExportBridge(QObject):
+    """Delivers the export result from the worker thread to the Qt thread."""
+    done = pyqtSignal(object)      # usb_export.Result
+
+
 class App:
-    def __init__(self, session: Session, window: MainWindow):
+    def __init__(self, session: Session, window: MainWindow, export_dir: Path = None):
         self.session = session
         self.window = window
+        self.export_dir = export_dir
+        self.exporting = False
+        self.export_bridge = _ExportBridge()
+        self.export_bridge.done.connect(self._export_done)
         w = window
         w.start_clicked.connect(lambda: self._act(session.start))
         w.stop_clicked.connect(lambda: self._act(session.stop))
@@ -74,7 +84,33 @@ class App:
         self.refresh()
 
     def _export(self) -> None:
-        self.session.info = "USB-Export folgt in Phase 3"
+        """Runs in a worker thread; the timing keeps working meanwhile."""
+        s = self.session
+        if self.exporting or s.controller.busy:
+            return
+        self.exporting = True
+        s.info = "USB-Export läuft …"
+        self.refresh()
+        data_dir = Path(s.cfg.storage.data_dir)
+        names = {snd.wav: snd.name for snd in s.cfg.start_sounds}
+        helper = ["sudo", "-n", s.cfg.export.helper]
+
+        def work():
+            try:
+                res = usb_export.run(data_dir, names, helper, self.export_dir)
+            except Exception:   # never leave the button dead
+                log.exception("export crashed")
+                res = usb_export.Result(False, "Export fehlgeschlagen")
+            self.export_bridge.done.emit(res)
+
+        threading.Thread(target=work, name="usb-export", daemon=True).start()
+
+    def _export_done(self, res) -> None:
+        self.exporting = False
+        if self.session.controller.busy:
+            log.info("export finished during a run: %s", res.message)
+            return   # the run's result line has priority
+        self.session.info = res.message
         self.refresh()
 
     def _tick(self) -> None:
@@ -98,6 +134,7 @@ def parse_args(argv):
     p.add_argument("--data-dir", type=Path, help="override storage.data_dir")
     p.add_argument("--kiosk", action="store_true", help="fullscreen, for the Pi")
     p.add_argument("--no-gpio", action="store_true", help="do not open the buzzer input")
+    p.add_argument("--export-dir", type=Path, help="export into this folder instead of a USB stick")
     p.add_argument("--debug", action="store_true")
     return p.parse_args(argv)
 
@@ -129,7 +166,7 @@ def main(argv=None) -> int:
     session.notices.extend(player.problems())
 
     window = MainWindow()
-    controller = App(session, window)
+    controller = App(session, window, args.export_dir)
 
     bridge = _BuzzerBridge()
     bridge.pressed.connect(controller.on_buzzer)

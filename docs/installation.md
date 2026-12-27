@@ -84,51 +84,54 @@ Erzeugt `/etc/udev/rules.d/99-ignore-touchscreen.rules` mit
 `ENV{LIBINPUT_IGNORE_DEVICE}="1"`. Die Maus funktioniert weiter. **Nicht**
 `usbhid` sperren, die Maus braucht es.
 
-## 5. Timer-App installieren **[geplant, Phase 3]**
+## 5. Timer-App installieren
 
-Wird mit der App als `deploy/install.sh` geliefert. Vorgesehener Ablauf:
+Repository auf den Pi bringen (`git clone` oder vom Mac mit `rsync`, siehe
+[Entwicklung](entwicklung.md)), dann:
 
 ```sh
 sudo apt install python3-pyqt5 cage
+cd ~/zeitnehmung
 sudo ./deploy/install.sh
+sudo systemctl start zeitnehmung      # or reboot
 ```
 
-Das Skript soll:
+`deploy/install.sh` kann beliebig oft laufen (auch für Updates) und:
 
-1. App nach `/opt/zeitnehmung` kopieren, Assets nach `/opt/zeitnehmung/assets`.
-2. Konfiguration nach `/etc/zeitnehmung/config.toml` (nur falls nicht
-   vorhanden, damit Anpassungen erhalten bleiben).
-3. Systembenutzer `timer` anlegen, Mitglied der Gruppen `gpio`, `audio`,
-   `video`, `input`, `render`.
-4. Datenverzeichnis `/data/zeitnehmung` anlegen (gehört `timer`).
-5. systemd-Unit `zeitnehmung.service` installieren und aktivieren.
-6. udev-Regel für den Touch-Controller installieren (aus Phase 1).
+1. prüft die Pakete (`python3-pyqt5`, `cage`, `python3-gpiozero`,
+   `python3-lgpio`, `alsa-utils`); fehlt eines, bricht es mit dem passenden
+   `apt install`-Befehl ab. Es lädt selbst nichts aus dem Netz.
+2. legt den Benutzer `timer` an (ohne Login-Shell und Passwort), Gruppen
+   `gpio`, `audio`, `video`, `input`, `render`.
+3. kopiert `app/` und `assets/` nach `/opt/zeitnehmung` (ohne
+   `assets/audio/original`). Die vorige Version bleibt als
+   `/opt/zeitnehmung.old` liegen. Version und Git-Stand stehen in
+   `/opt/zeitnehmung/VERSION`.
+4. installiert `deploy/config.toml` als `/etc/zeitnehmung/config.toml`,
+   **nur wenn noch keine da ist**. Weicht die vorhandene von der Vorlage ab,
+   bleibt sie erhalten und die Vorlage landet daneben als `config.toml.new`.
+   Mit `--replace-config` wird die Vorlage übernommen (alte Datei →
+   `config.toml.bak`).
+5. legt `/data/zeitnehmung` an (gehört `timer`). Ab Phase 4 ist `/data` eine
+   eigene Partition.
+6. installiert den USB-Helfer `/usr/local/sbin/zeitnehmung-usb` und die
+   sudo-Regel `/etc/sudoers.d/zeitnehmung` (E23).
+7. legt die Touch-Regel an, falls sie fehlt (wie Abschnitt 4).
+8. installiert `zeitnehmung.service`, schaltet die Textkonsole auf tty1 ab
+   (`getty@tty1`) und aktiviert den Dienst beim Booten. Lief der Dienst schon,
+   wird er mit der neuen Version neu gestartet.
 
-Entwurf der systemd-Unit (`deploy/zeitnehmung.service`):
+Wartungskonsole bei laufender App: USB-Tastatur, **Strg+Alt+F2** (zurück mit
+Strg+Alt+F1), oder SSH.
 
-```ini
-[Unit]
-Description=Zeitnehmung Bewerbsgruppe Rainbach (kiosk)
-After=systemd-user-sessions.service sound.target
-Conflicts=getty@tty1.service
-
-[Service]
-User=timer
-PAMName=login
-TTYPath=/dev/tty1
-StandardInput=tty
-Environment=ZEITNEHMUNG_CONFIG=/etc/zeitnehmung/config.toml
-ExecStart=/usr/bin/cage -s -- /usr/bin/python3 /opt/zeitnehmung/app/main.py
-Restart=always
-RestartSec=2
-
-[Install]
-WantedBy=multi-user.target
-```
+Die Test-Unit aus Phase 2 (`zeitnehmung-dev@.service`) bleibt installiert.
+Sie startet die App aus `~/zeitnehmung` und beendet dabei den Kiosk-Dienst
+(beide nutzen tty1). Nach dem Test: `sudo systemctl start zeitnehmung`.
 
 Fallback, falls cage auf dem Pi 2B zu langsam ist: Qt direkt mit
 `QT_QPA_PLATFORM=eglfs` ohne cage starten (Touch-Regel greift dann nur mit
-Qt-libinput-Plugin, prüfen).
+Qt-libinput-Plugin, prüfen). Bisher nicht nötig (Test Phase 2: 40 % eines
+Kerns).
 
 ## 6. Härtung **[geplant, Phase 4]**
 
@@ -140,7 +143,7 @@ Ziel: Netzstecker ziehen ist jederzeit sicher.
 2. **Read-only-Root**: `sudo raspi-config` → Performance Options → Overlay File
    System → aktivieren (Boot-Partition ebenfalls schreibgeschützt).
 3. Tests:
-   - App per `sudo pkill -f main.py` beenden → startet innerhalb weniger
+   - App per `sudo pkill -f '^/usr/bin/python3 /opt/zeitnehmung/app/main.py'` beenden → startet innerhalb weniger
      Sekunden neu.
    - Während eines Laufs Netzstecker ziehen → nach Neustart sind alle vorher
      gestoppten Zeiten da, System startet normal.
