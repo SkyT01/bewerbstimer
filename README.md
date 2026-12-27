@@ -50,9 +50,10 @@ Verdrahtungsplan und Ersatzteile: [Hardware](docs/hardware.md).
 - Alle Entscheidungen bis E25 und die offenen Punkte stehen in
   [Entscheidungen](docs/entscheidungen.md). Offen sind nur noch O3 (Buzzer
   messen), O10 (weitere Admins) und B11 (Wartungskonsole).
-- Nächste Schritte: Image der fertigen Karte auf das OneDrive der Feuerwehr
-  Rainbach, Version 2.0.0
-  im [Änderungsprotokoll](CHANGELOG.md), Praxistest beim Training (Phase 5).
+- **Version 2.0.0** (Tag `v2.0.0`, 2026-12-27, siehe
+  [Änderungsprotokoll](CHANGELOG.md)). Nächste Schritte: Image der fertigen
+  Karte auf das OneDrive der Feuerwehr Rainbach, Praxistest beim Training
+  (Phase 5).
 
 ## Dokumentation
 

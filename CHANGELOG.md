@@ -6,67 +6,60 @@ unterscheiden.
 
 ## [Unveröffentlicht]
 
-### Hinzugefügt
-- Dokumentation: Fotos vom Koffer, Übersichtsschema, Verdrahtungsplan der
-  Buzzer-Buchsen (`docs/img/`), Stromversorgung über Powerbank und Laden,
-  Übergabe-Faltblatt A4→A5 (`docs/uebergabe/`).
-- Phase 4: Datenpartition `/data` (ext4, eigene Partition), schreibgeschütztes
-  System per `deploy/overlay.sh on|off|status` (`overlayroot=tmpfs:recurse=0`,
-  damit `/data` direkt auf die Karte schreibt), Warnbanner bei fehlender oder
-  flüchtiger Datenpartition. Stromausfall-Test am Koffer bestanden.
-- Phase 3: Kiosk-Dienst `deploy/zeitnehmung.service` (Benutzer `timer`,
-  cage, Neustart nach Absturz), `deploy/install.sh` (App nach
-  `/opt/zeitnehmung`, Konfiguration nach `/etc/zeitnehmung` ohne lokale
-  Änderungen zu überschreiben, Daten in `/data/zeitnehmung`, Touch-Regel).
-  71 Unit-Tests.
-- Timer-App Phase 2 (`app/`): Oberfläche 1024×600 (helles, kontrastreiches
-  Design, Schrift Barlow unter OFL in `assets/fonts/`), Zeitenliste in zwei
-  Spalten, Löschen mit Rückfrage; Kernlogik ohne Qt (Entprellung,
-  Zustandsautomat, Bewertung, CSV-Ereignisprotokoll mit fsync, Übungsnummer,
-  Konfiguration mit Standardwerten); Ton über `aplay`; Buzzer über gpiozero.
-- 60 Unit-Tests (`tests/`), Konfigurationsvorlage `deploy/config.toml`.
-- Feedback-Töne `applause.wav`, `bad.wav`, `anton.wav` und Wappen aus V1.13.
-- Projektplan (`PLAN.md`) auf Basis der Analyse des SD-Karten-Backups.
-- Hardwaretest-Skripte Phase 1 (`phase1/`): Display, Audio, Buzzer, Touch.
-- Vollständige Projektdokumentation (`docs/`), Kurzanleitung für den Koffer.
-- Aktuelle Startbefehle in `assets/audio/`:
-  `4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB.wav` und
-  `4.3.038_AID_FLA_Bronze_Silber_Start_Aktiv_Staffel_synchron.wav`
-  (aus MP3 umgewandelt), Herkunft in `assets/audio/QUELLEN.md`.
-- `tools/trim_start_sound.py`: schneidet Startbefehle nach dem letzten Wort ab.
-  Beide neuen Startbefehle zugeschnitten (LFLB −0,700 s, Staffel −1,364 s),
-  Originale in `assets/audio/original/`.
-- Hardwaretest Phase 1 am Koffer (2026-12-27): Raspbian 13 trixie Lite auf
-  32-GB-Karte; Display nur mit `video=HDMI-A-1:1024x600M@60D`; Ton über
-  `plughw:CARD=Headphones`; Touch `0eef:0005` per udev-Regel deaktiviert;
-  Buzzer-Verkabelung bestätigt. Bluetooth-Stick entfernt.
-- Warnung „Datenpartition fehlt“, wenn `/data` nicht eingehängt ist
-  (`storage.mount_point`, O18).
+## [2.0.0] – 2026-12-27
 
-### Entfernt
-- Knopf USB-EXPORT (E22): wurde nie gebraucht; die Zeiten bleiben auf der
-  SD-Karte. Das Feld für den Startbefehl ist dafür breiter.
+Neuaufbau der Zeitnehmung: neue App, neues Betriebssystem, kioskartiger
+Betrieb, stromausfallsicher. Ersetzt das Java-Altsystem V1.13.
 
-### Geändert
-- `audio_latency_ms` = 30 (Standard und Vorlage), gemessen am Pi 2B (O4).
-- Test-Unit `zeitnehmung-dev@.service` beendet beim Start den Kiosk-Dienst.
-- Buzzer-Entprellung: statt fester Sperrzeit Neu-Scharfschalten nach 500 ms
-  durchgehend HIGH (`rearm_ms`), Zeitstempel = erste Flanke.
+### App (`app/`, Python 3 / PyQt5)
+- Oberfläche 1024×600, hell und kontrastreich für den Einsatz im Freien,
+  Schrift Barlow (OFL); Bedienung mit Maus, Buzzer oder Leertaste.
+- Lauf: Startbefehl, Zeit startet genau am Ende des Befehls
+  (WAV-Dauer + gemessene Audio-Latenz 30 ms); Abbruch während des Befehls;
+  „Startton AUS“ startet sofort; Läufe unter 10 s werden verworfen.
+- 9 Startbefehle mit Wappen, Liste in `config.toml`; die beiden aktuellen
+  Befehle (LFLB, Staffel) nach dem letzten Wort zugeschnitten.
+- Bewertung gegen einstellbare Zielzeit (15–60 s) mit Tönen; Bestzeit ohne
+  Fehler-Läufe, Mittelwert über alle Läufe (wie im Altsystem).
+- Zeitenliste in zwei Spalten, letzter Lauf automatisch markiert, Fehler mit
+  einem Klick, Löschen mit Rückfrage.
+- Jeder Start = neue Übung; jede Zeit sofort als CSV gespeichert (fsync).
+- Buzzer über gpiozero/lgpio (BCM 24), Entprellung mit Neu-Scharfschalten
+  nach 500 ms.
+- Warnbalken bei Problemen: Buzzer nicht verfügbar, Speichern
+  fehlgeschlagen, Datenpartition fehlt oder liegt nur im Arbeitsspeicher.
+- 78 Unit-Tests (`tests/`).
 
-### Entschieden (Details in `docs/entscheidungen.md`)
-- E16 „Startton AUS“ bleibt; E17 Mittelwert mit allen Läufen, Bestzeit ohne
-  Fehler-Läufe; E18 alle alten Startbefehle übernehmen; E19 kein Datum;
-  E20 jeder App-Start = neue Übung (`uebung_000N.csv`), kein Button
-  „Neue Übung“, Export einmal pro Saison; E21 letzter Lauf automatisch
-  markiert; E22 kein USB-Export; E23 Kiosk-Benutzer.
+### System (`deploy/`)
+- Raspberry Pi OS 13 „trixie“ auf dem Pi 2B; Display per
+  `video=HDMI-A-1:1024x600M@60D`; Touch per udev-Regel deaktiviert.
+- Kiosk-Dienst `zeitnehmung.service` (cage, Benutzer `timer`, Neustart nach
+  Absturz), App startet ca. 55 s nach dem Einschalten.
+- `install.sh`: App nach `/opt/zeitnehmung`, Konfiguration nach
+  `/etc/zeitnehmung` (lokale Änderungen bleiben erhalten), Daten nach
+  `/data/zeitnehmung`.
+- Eigene Datenpartition `/data`; schreibgeschütztes System per
+  `overlay.sh on|off|status` (`overlayroot=tmpfs:recurse=0`).
+  Stromausfall-Test bestanden.
+
+### Dokumentation
+- Bedienungsanleitung, Kurzanleitung, Übergabe-Faltblatt (A4 → A5),
+  Hardware mit Fotos, Schema und Verdrahtungsplan, Installation von Grund auf,
+  Wartung, Architektur, Entscheidungen (E1–E25).
+- Archiv des Altsystems in `legacy/`: alle Java-Versionen V1.1–V1.13 und
+  GEMEINDE, Startskripte, Paketliste und Konfiguration.
+
+### Bewusst nicht übernommen
+- Kein USB-Export (E22), keine Uhrzeit (E19), keine GoPro-Steuerung,
+  keine Gruppenwahl, Touch bleibt aus.
 
 ## Altsystem (Referenz)
 
 | Version | Zeitraum | Bemerkung |
 |---|---|---|
-| V1.1 – V1.9 | 2016–2017 | Java-Versionen, Details nicht dokumentiert |
+| V1.1 – V1.9, V1.11 | 2016–2017 | Java-Versionen, archiviert in `legacy/java/` |
 | V1.10 Kuppelcup | 2017 | Sonderversion Kuppelcup |
 | V1.12 Kuppelcup18 | 2018 | Sonderversion Kuppelcup 2018 |
-| V1.13 | 2018–2020 | Letzte genutzte Version, siehe [Altsystem](docs/altsystem.md) |
+| V1.13 | 2020–2026 | Letzte genutzte Version, siehe [Altsystem](docs/altsystem.md) |
 | GEMEINDE | 2017 | Variante mit Wandsensoren und Lampen, nicht mehr genutzt |
-| NODE | 2016–2017 | Node.js/Browser-Experiment |
+| NODE | 2016–2017 | Node.js/Browser-Version, nicht archiviert |
