@@ -1,7 +1,7 @@
 # Kurzanleitung Zeitnehmung
 
-*Zum Ausdrucken. Gehört in den Koffer.* **[geplant]** – gilt für das neue
-System ab Version 2.0. Für das Altsystem siehe [altsystem.md](altsystem.md).
+*Zum Ausdrucken. Gehört in den Koffer.* Gilt für das neue System ab
+Version 2.0. Für das Altsystem siehe [altsystem.md](altsystem.md).
 
 ## Aufbauen
 
@@ -13,42 +13,46 @@ System ab Version 2.0. Für das Altsystem siehe [altsystem.md](altsystem.md).
 
 | Was | Wie |
 |---|---|
-| Startbefehl wählen | Auf das Wappen oben links klicken (wechselt durch) |
-| Lauf starten | **Buzzer drücken** oder **Start** klicken (oder Leertaste) |
-| | → Angriffsbefehl wird abgespielt, **nach dem Befehl läuft die Zeit** |
-| Lauf stoppen | **Buzzer drücken** oder **Stop** klicken (oder Leertaste) |
-| Abbrechen | Buzzer/Stop **während des Befehls** → Lauf verworfen |
-| Ohne Befehl starten | Button **Startton EIN/AUS** oben rechts auf AUS → Zeit startet sofort |
+| Startbefehl wählen | Feld mit dem Wappen **unten links** anklicken (wechselt durch) |
+| Lauf starten | **Buzzer drücken** oder **START** klicken (oder Leertaste) |
+| | → Angriffsbefehl wird abgespielt (gelber Balken), **nach dem Befehl läuft die Zeit** |
+| Lauf stoppen | **Buzzer drücken** oder **STOP** klicken (oder Leertaste) |
+| Abbrechen | Buzzer/**ABBRECHEN** **während des Befehls** → Lauf verworfen |
+| Ohne Befehl starten | Unten **STARTTON AUS** → Zeit startet sofort beim Drücken |
 
-- Läufe unter **10 s** werden ignoriert (Fehlauslösung).
-- Töne danach: **Applaus** = gut, **Buh** = schlecht, **„Anton“** = besser als
-  der Mittelwert.
-- Grün = unter Zielzeit, Rot = über Zielzeit, Blau = Fehler markiert.
+- Läufe unter **10 s** werden verworfen (Fehlauslösung).
+- Töne danach: **Applaus** = gut, **Buh** = zu langsam, **„Anton“** = besser
+  als der Mittelwert.
+- Balken in der Liste: grün = unter Zielzeit, rot = über Zielzeit,
+  blau mit **F** = Fehler.
 
 ## Zeitenliste
 
 | Was | Wie |
 |---|---|
 | Zielzeit einstellen | Schieberegler unten (15–60 s) |
-| Fehler markieren | Zeit anklicken → **Fehler** (zählt nicht als Bestzeit) |
-| Zeit löschen | Zeit anklicken → **Löschen** → bestätigen |
+| Fehler eintragen | **Direkt nach dem Lauf FEHLER klicken** (der letzte Lauf ist schon markiert) |
+| Fehler entfernen | Lauf anklicken → **FEHLER AUFHEBEN** |
+| Zeit löschen | Lauf anklicken → **LÖSCHEN** → nochmal **LÖSCHEN** |
+| Ältere Läufe sehen | Mausrad über der Liste |
 | Neues Training | Koffer einschalten – jedes Einschalten ist eine neue Übung |
 
-Die Zeiten werden sofort gespeichert. Unten links steht „Übung N“. Nach einem
+Die Zeiten werden sofort gespeichert. Oben links steht „Übung N“. Nach einem
 Neustart beginnt eine neue Übung, die alten Zeiten bleiben gespeichert.
 Bestzeit zählt nur Läufe ohne Fehler, der Mittelwert zählt alle Läufe.
 
 ## Abbauen
 
-Netzstecker ziehen. Das ist ab Version 2.0 sicher (schreibgeschütztes System).
+Netzstecker ziehen. Die Zeiten sind dann schon gespeichert.
 
 ## Wenn etwas nicht geht
 
 | Problem | Abhilfe |
 |---|---|
 | Bildschirm schwarz | Netzteil prüfen, HDMI-Kabel prüfen, 1 Minute warten |
+| Gelbe Leiste oben | Text lesen; „Buzzer nicht verfügbar“: Stecker prüfen, START/STOP am Bildschirm geht immer |
 | Kein Ton | Lautsprecher-Kabel und -Lautstärke prüfen |
-| Buzzer reagiert nicht | Buzzer-Stecker prüfen; Start/Stop am Bildschirm geht immer |
+| Buzzer reagiert nicht | Buzzer-Stecker prüfen; START/STOP am Bildschirm geht immer |
 | App hängt | Netzstecker ziehen, 5 s warten, wieder anstecken |
 
 Kontakt Technik: ______________________ Tel.: ______________________

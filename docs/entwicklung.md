@@ -39,33 +39,36 @@ python3 -m venv .venv
 ## 3. Tests
 
 ```sh
-.venv/bin/python3 -m pytest tests
+.venv/bin/python3 -m pytest tests          # am Mac
+python3 -m pytest -q tests                 # am Pi (python3-pytest aus apt)
 ```
 
-Pflicht-Testfälle für die Zeitlogik:
+70 Tests (Stand 2026-12-27), am Mac ca. 2 s, am Pi 2B einige Sekunden.
 
-- gültiger Lauf, Lauf unter Mindestzeit, Abbruch während des Startbefehls
-- Entprellung: Zeitstempel = erste fallende Flanke; Flattern und langes
-  Halten lösen keinen zweiten Druck aus; nächster Druck erst nach `rearm_ms`
-  durchgehend HIGH (Testdaten: aufgezeichnete Flanken aus `buzzer_test.py --csv`)
-- Start ohne Startton (E16): Zeit startet beim Druck
-- Bestzeit/Mittelwert mit Fehler-Markierungen und Löschungen (Bestzeit ohne
-  Fehler-Läufe, Mittelwert mit allen Läufen, E17; alle Läufe Fehler →
-  Bestzeit „–“)
-- Übungsnummer (E20): App-Start ohne Lauf legt keine Datei an; erster gültiger
-  Lauf legt `uebung_{max+1}.csv` an; Neustart beginnt neue Übung; Lücken in
-  vorhandenen Nummern stören nicht
-- Bewertung an den Grenzen `T − m`, `T + m`, `T`
-- CSV: Schreiben, Neustart, Rekonstruktion, beschädigte letzte Zeile
-- Konfiguration: fehlende Werte → Standardwerte, ungültige Datei → Hinweis
+| Datei | Prüft |
+|---|---|
+| `test_run_controller.py` | gültiger Lauf, Mindestzeit (Grenze genau 10 s), Abbruch während des Befehls, Startton AUS, Knöpfe im falschen Zustand, Druck nach Befehlsende vor dem Timer, Abschneiden auf ms |
+| `test_debounce.py` | erste Flanke zählt, Prellen, langes Halten mit Flattern, `rearm_ms`; aufgezeichnete Flanken aus Phase 1 (`tests/data/`) |
+| `test_rating.py` | Grenzen `T − m`, `T + m`, Mittelwert, Listenfarbe bei `T` |
+| `test_results.py` | Bestzeit/Mittel mit Fehlern und Löschungen (E17), Lauf-Nummern, CSV schreiben/einlesen, abgerissene letzte Zeile, Übungsnummer mit Lücken (E20), Schreibfehler |
+| `test_config.py` | fehlende/ungültige Datei, falsche Typen, unbekannte Werte, Bereiche, Startbefehle, Vorlage `deploy/config.toml` fehlerfrei |
+| `test_session.py` | ganzer Ablauf mit Tönen und Datei, Markierung des letzten Laufs (E21), Sperren während des Laufs, Neustart = neue Übung, fehlende WAVs, Speicherfehler, Audio-Latenz |
+| `test_sound.py` | WAV-Dauer, unlesbare Dateien, Einsammeln beendeter Ton-Prozesse |
+| `test_time_display.py` | Teil-Neuzeichnen der großen Zeit deckt alle geänderten Pixel ab |
+
+Zusätzlich: `tools/ui_mockup.py` (Bildschirmfotos aller Zustände) und
+`tools/pi_env_check.py` (Pakete, Gruppen, Schriften am Pi).
 
 ## 4. Auf den Pi bringen
 
-Während der Entwicklung direkt vom Mac:
+Während der Entwicklung direkt vom Mac (Koffer: Host `bwgtime.local`):
 
 ```sh
-rsync -av --exclude .venv --exclude tmp --exclude .DS_Store ./ <benutzer>@zeitnehmung.local:zeitnehmung/
+rsync -av --exclude .venv --exclude tmp --exclude .DS_Store --exclude .git --exclude __pycache__ ./ <benutzer>@bwgtime.local:zeitnehmung/
 ```
+
+Starten am Koffer bis zum Kiosk-Dienst (Phase 3) mit der Test-Unit, siehe
+[Test am Koffer](test-koffer-phase2.md) Abschnitt 3.
 
 Im Betrieb nur über Git (`git pull` + `deploy/install.sh`), damit der Stand
 auf dem Pi immer einem Commit entspricht.

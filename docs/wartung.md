@@ -44,7 +44,7 @@ Ablageort: **[eintragen]** (derzeit lokal auf dem Mac des Entwicklers).
 ## Konfiguration ändern **[geplant]**
 
 Datei `/etc/zeitnehmung/config.toml` (Aufbau siehe
-[Architektur](architektur.md#konfiguration)). Bei aktivem Read-only-Root:
+[Architektur](architektur.md#6-konfiguration)). Bei aktivem Read-only-Root:
 
 ```sh
 sudo raspi-config        # Overlay File System deaktivieren, Neustart

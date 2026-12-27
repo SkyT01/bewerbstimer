@@ -1,113 +1,145 @@
 # Bedienungsanleitung
 
-Gilt für das neue System ab Version 2.0. **[geplant]**: Die App ist noch
-nicht gebaut; dieses Dokument beschreibt das Zielverhalten und wird mit der
-Umsetzung (Phase 2/3) aktualisiert. Abweichungen zum Altsystem V1.13 sind
-jeweils angegeben.
+Gilt für das neue System ab Version 2.0. Stand: Phase 2 (2026-12-27) – die
+App läuft am Koffer, der automatische Start beim Einschalten folgt in
+Phase 3 (bis dahin startet die Technik die App von Hand). Abweichungen zum
+Altsystem V1.13 sind jeweils angegeben.
 
 ## 1. Inbetriebnahme
 
 1. Buzzer-Kabel, USB-Maus und Lautsprecher anschließen (siehe
    [Hardware](hardware.md)).
-2. Netzteil anstecken. Der Raspberry Pi startet automatisch direkt in die
-   Zeitnehmung (Vollbild, kein Desktop). Startzeit ca. 1 Minute.
+2. Netzteil anstecken. Der Raspberry Pi startet direkt in die Zeitnehmung
+   (Vollbild, kein Desktop). **[Phase 3]**
 3. Der Touchscreen ist **absichtlich deaktiviert** (er löste früher
-   Geisterklicks aus). Bedienung nur mit der Maus.
+   Geisterklicks aus). Bedienung mit der Maus; eine USB-Tastatur ist optional
+   (Leertaste = Buzzer).
 
-*Altsystem:* Desktop startete, die App wurde über `start_JAVA.sh` am Desktop
-gestartet.
+*Altsystem:* Desktop startete, die App wurde über `start_JAVA.sh` gestartet.
 
 ## 2. Bildschirmaufbau
 
 ```
-+-------------------------------------------------------------+
-| [Wappen]           23,45               [Startton EIN/AUS]   |
-|  Startbefehl       laufende Zeit                            |
-+--------+------------------------------------------+---------+
-|        |  38,12  41,07  39,55  ...                |         |
-| START  |  (Zeitenliste, Farbe = Bewertung)        |  STOP   |
-|        |                                          |         |
-+--------+------------------------------------------+---------+
-| Best: 38,12   Mittel: 39,58   Zielzeit [====|====] 40 s     |
-| Übung 12      [Fehler]  [Löschen]  [Export USB]             |
-+-------------------------------------------------------------+
++--------------------------------------------------------------------+
+| BEWERBSGRUPPE RAINBACH | ÜBUNG 13                 [ BEREIT ]        |
++-------------------------------------------+------------------------+
+| LAUFZEIT                          LAUF 07 | BESTZEIT  MITTEL LÄUFE |
+|                                           |  36,64    39,72    7   |
+|   36,64                                   +------------------------+
+|                                           | LAUF ZEIT | LAUF ZEIT  |
+|                                           | ▌07 36,64 | ▌06 37,92  |
+| [GUT] −3,36 zur Zielzeit · neue Bestzeit  | ▌05 40,31 | ▌04 38,74  |
+| +---------------------------------------+ | ▌03 39,55 F| ...       |
+| |              START                    | |                        |
+| +---------------------------------------+ | [FEHLER]  [LÖSCHEN]    |
++-------------------------------------------+------------------------+
+| [Wappen  Startbefehl 1/9  >]  STARTTON [EIN|AUS] | ZIELZEIT 40 s ==o== | [USB-EXPORT] |
++--------------------------------------------------------------------+
 ```
 
-Zeitformat: Sekunden,Hundertstel (z. B. `38,12`).
+| Bereich | Inhalt |
+|---|---|
+| Kopfzeile | Übungsnummer; rechts das **Statusfeld**: BEREIT (grau), ACHTUNG (gelb, Startbefehl läuft), LÄUFT (rot), ZEIT (Farbe der Bewertung) |
+| Links | große Laufzeit, Bewertung des letzten Laufs, großer **Aktionsknopf** |
+| Rechts | Bestzeit, Mittelwert, Anzahl Läufe; Zeitenliste in zwei Spalten; FEHLER, LÖSCHEN |
+| Unten | Startbefehl (Wappen), Startton EIN/AUS, Zielzeit, USB-Export |
+| Gelbe Leiste unter der Kopfzeile | erscheint nur bei Problemen (z. B. „Buzzer nicht verfügbar“, „Speichern fehlgeschlagen“) |
+
+Zeitformat: Sekunden,Hundertstel (z. B. `38,12`). Die Hundertstel werden
+abgeschnitten, nicht gerundet (wie im Altsystem).
 
 ## 3. Ablauf eines Laufs
 
-| Zustand | Anzeige | Buzzer / Start / Stop / Leertaste |
-|---|---|---|
-| **Bereit** | letzte Zeit | Buzzer, Start oder Leertaste → Startbefehl wird abgespielt |
-| **Startbefehl** | „Achtung …“ | Buzzer, Stop oder Leertaste → **Lauf abgebrochen**, zurück zu Bereit |
-| **Läuft** | Zeit zählt | Buzzer, Stop oder Leertaste → Zeit gestoppt |
-| **Ergebnis** | gestoppte Zeit | Ton je nach Bewertung, dann Bereit |
+| Zustand | Statusfeld | Aktionsknopf | Buzzer / Knopf / Leertaste bewirkt |
+|---|---|---|---|
+| **Bereit** | BEREIT oder ZEIT | START (schwarz) | Startbefehl wird abgespielt |
+| **Startbefehl** | ACHTUNG | ABBRECHEN (gelb) | **Lauf abgebrochen**, zurück zu Bereit |
+| **Läuft** | LÄUFT | STOP (rot) | Zeit gestoppt |
+| **Ergebnis** | ZEIT (grün/rot/…) | START | nächster Lauf |
 
-- Die Zeit startet genau am Ende des Angriffsbefehls.
-- Der Buzzer ist entprellt: Ein Druck zählt nur einmal. Nach einem Druck wird
-  der Buzzer für kurze Zeit ignoriert (Wert aus Phase-1-Test, siehe
-  [Entscheidungen](entscheidungen.md)).
-- Start-Knopf während eines laufenden Laufs hat **keine** Wirkung (im
-  Altsystem startete er einen zweiten Timer).
-- Läufe unter der Mindestzeit (Standard 10 s) werden verworfen.
-- **Startton AUS** (Button oben rechts, E16): Die Zeit startet sofort beim
-  Drücken, ohne Befehl. Nochmal klicken = Startton wieder EIN.
+- Während des Startbefehls zeigt ein gelber Balken unter der Zeit, wie viel
+  vom Befehl schon gesagt ist. **Die Zeit startet genau am Ende des
+  Befehls.**
+- Der Buzzer ist entprellt: Ein Druck zählt einmal, auch bei langem Halten.
+  Ein neuer Druck wird erst erkannt, wenn der Taster eine halbe Sekunde
+  losgelassen war.
+- Läufe unter der Mindestzeit (Standard 10 s) werden verworfen; die Anzeige
+  meldet „Lauf unter 10 s verworfen“.
+- **Startton AUS** (unten, E16): Die Zeit startet sofort beim Drücken, ohne
+  Befehl. **EIN** schaltet den Befehl wieder ein.
+- Während eines Laufs sind Zeitenliste, Zielzeit, Startbefehl und Startton
+  gesperrt.
+
+*Altsystem:* Der Start-Knopf während eines Laufs startete einen zweiten
+Timer; ein Druck während des Befehls war undefiniert.
 
 ## 4. Bewertung und Töne
 
 Die Zielzeit wird mit dem Schieberegler eingestellt (15–60 s, Standard 40 s).
 
-| Ergebnis | Bedingung (Standard) | Ton | Farbe in der Liste |
-|---|---|---|---|
-| Gut | Zeit < Zielzeit − 3 s | Applaus | grün |
-| Schlecht | Zeit > Zielzeit + 3 s | „Buh“ (bad.wav) | rot |
-| Dazwischen, besser als Mittelwert | Zielzeit ± 3 s und < Mittelwert | „Anton“ | grün/rot je nach Zielzeit |
-| Dazwischen | sonst | kein Ton | grün/rot je nach Zielzeit |
-| Fehler markiert | manuell | – | blau |
+| Anzeige | Bedingung (Standard) | Ton |
+|---|---|---|
+| **GUT** (grün) | Zeit < Zielzeit − 3 s | Applaus |
+| **ZU LANGSAM** (rot) | Zeit > Zielzeit + 3 s | „Buh“ (bad.wav) |
+| **BESSER ALS MITTEL** (schwarz) | im Band ± 3 s und unter dem Mittelwert | „Anton“ |
+| **ZIELBEREICH** (grau) | im Band ± 3 s, nicht unter dem Mittelwert | kein Ton |
 
-Die Farbe in der Liste richtet sich nur nach der Zielzeit (grün ≤ Zielzeit,
-rot > Zielzeit), die Töne nach dem ±3-s-Band. Beides ist wie im Altsystem.
+Daneben steht der Abstand zur Zielzeit und zur Bestzeit (bzw. „neue
+Bestzeit“).
+
+**Farbbalken in der Zeitenliste**: grün = Zeit ≤ Zielzeit, rot = über der
+Zielzeit, blau = Fehler markiert. Die Farbe richtet sich nach der aktuell
+eingestellten Zielzeit, die Töne nach dem ±3-s-Band – beides wie im
+Altsystem.
 
 ## 5. Zeitenliste
 
-- **Bestzeit**: schnellste Zeit ohne Fehler-Markierung.
+- **Reihenfolge**: neuester Lauf oben links, dann von links nach rechts und
+  nach unten. 14 Läufe sind ohne Blättern sichtbar, ältere mit dem
+  **Mausrad**.
+- **Markierung** (E21): Nach jedem Lauf ist dieser Lauf automatisch
+  markiert (schwarz hinterlegt). Ein anderer Lauf wird durch Anklicken
+  markiert. Es ist immer genau ein Lauf markiert.
+- **Fehler markieren**: direkt nach dem Lauf einfach **FEHLER** klicken
+  (der Lauf ist ja schon markiert). Der Lauf bekommt ein blaues **F**. Bei
+  einem markierten Fehler-Lauf heißt der Knopf **FEHLER AUFHEBEN**.
+  (*Altsystem:* Rechtsklick)
+- **Zeit löschen**: Lauf markieren, **LÖSCHEN**, Rückfrage mit **LÖSCHEN**
+  bestätigen (oder ABBRECHEN). (*Altsystem:* Doppelklick oder 3 s halten,
+  ohne Rückfrage)
+- **Bestzeit**: schnellste Zeit ohne Fehler-Markierung („–“, wenn alle Läufe
+  Fehler sind).
 - **Mittelwert**: Durchschnitt **aller** Läufe, auch der als Fehler
-  markierten (wie im Altsystem). Die Fehleranzahl wird nicht notiert, die
-  Laufzeit zählt trotzdem.
-- **Fehler markieren**: Zeit anklicken, dann **Fehler**. Nochmal = Markierung
-  entfernen. (*Altsystem:* Rechtsklick)
-- **Zeit löschen**: Zeit anklicken, dann **Löschen** und bestätigen.
-  (*Altsystem:* Doppelklick oder 3 s gedrückt halten, ohne Rückfrage)
-- Alle Zeiten werden sofort auf der SD-Karte gespeichert.
-- **Übungsnummer** (E20): Jedes Einschalten des Koffers beginnt eine neue
-  Übung („Übung 1“, „Übung 2“, …), die Nummer steht unten links. Wird während
-  einer Übung neu gestartet, zählt das als neue Übung – die Zeiten der
-  vorigen Übung bleiben gespeichert. Die Nummer wird erst beim ersten
-  gültigen Lauf vergeben, Einschalten ohne Lauf erzeugt keine leere Übung.
-  Einen Knopf „Neue Übung“ gibt es nicht.
+  markierten (E17, wie im Altsystem). Eine Fehler-Markierung ändert also nur
+  die Bestzeit, nicht den Mittelwert.
+- Alle Zeiten werden sofort gespeichert.
+- **Übungsnummer** (E20): Jedes Einschalten beginnt eine neue Übung („Übung
+  1“, „Übung 2“, …, oben links). Ein Neustart mitten in der Übung zählt als
+  neue Übung, die Zeiten der vorigen bleiben gespeichert. Einschalten ohne
+  gültigen Lauf erzeugt keine leere Übung. Einen Knopf „Neue Übung“ gibt es
+  nicht.
 
 ## 6. Startbefehl wählen
 
-Auf das Wappen oben links klicken; es wechselt zum nächsten Befehl. Die Liste
-der Befehle steht in der Konfigurationsdatei (siehe
-[Architektur](architektur.md#konfiguration)). Neue Befehle: WAV-Datei und
-Wappen kopieren, eine Zeile in der Konfiguration ergänzen.
+Auf das Feld mit dem Wappen unten links klicken; es wechselt zum nächsten
+Befehl („Startbefehl 2 / 9“). Die Liste der Befehle steht in der
+Konfigurationsdatei (siehe [Wartung](wartung.md#neuen-startbefehl-hinzufügen)).
+Ist Startton AUS, erscheint das Feld blass.
 
-## 7. Zeiten exportieren **[geplant]**
+## 7. Zeiten exportieren **[geplant, Phase 3]**
 
 1. USB-Stick (FAT32) anstecken.
-2. **Export USB** klicken. Alle gespeicherten Übungen werden als CSV-Dateien
-   (`uebung_0001.csv`, `uebung_0002.csv`, … – ohne Datum, der Pi hat keine
-   Uhr) auf den Stick geschrieben.
+2. **USB-EXPORT** klicken. Alle gespeicherten Übungen werden als CSV-Dateien
+   (`uebung_0001.csv`, … – ohne Datum, der Pi hat keine Uhr) auf den Stick
+   geschrieben.
 3. Meldung „Export fertig“ abwarten, dann Stick abziehen.
 
-Die CSV-Dateien lassen sich mit Excel oder Numbers öffnen. Gedacht ist ein
+Derzeit zeigt der Knopf nur „USB-Export folgt in Phase 3“. Gedacht ist ein
 Export pro Saison (E20). Die Dateien bleiben danach auf der SD-Karte.
 
 ## 8. Ausschalten
 
-Netzstecker ziehen. Ab Version 2.0 ist das System schreibgeschützt und die
-Zeiten werden sofort gespeichert, daher ist hartes Ausschalten sicher (wird in
-Phase 4 getestet). *Altsystem:* hartes Ausschalten konnte die SD-Karte
-beschädigen, Zeiten gingen verloren.
+Netzstecker ziehen. Die Zeiten werden sofort gespeichert. Ab Phase 4 ist das
+System zusätzlich schreibgeschützt, dann ist hartes Ausschalten auch für das
+Betriebssystem sicher (wird in Phase 4 getestet). *Altsystem:* hartes
+Ausschalten konnte die SD-Karte beschädigen, Zeiten gingen verloren.

@@ -28,11 +28,11 @@ Dokumentation mit **[geplant]** markiert.
 - Der Pi im Koffer ist eingerichtet wie in [Installation](docs/installation.md)
   Abschnitte 1–4 beschrieben (Raspbian 13 trixie, Display-Eintrag in
   `cmdline.txt`, Touch-Regel). Phase-1-Skripte liegen dort in `~/zeitnehmung`.
-- Alle Entscheidungen bis E20 stehen in
+- Alle Entscheidungen bis E21 stehen in
   [Entscheidungen](docs/entscheidungen.md); offen sind O3, O4, O7, O8, O10,
   O11, O14.
 - **Phase 2 läuft** (Freigabe 2026-12-27). Erledigt: Oberfläche (helles
-  Design für den Einsatz im Freien), Kernlogik mit 60 Tests, App am Mac
+  Design für den Einsatz im Freien), Kernlogik mit 70 Tests, App am Mac
   lauffähig (siehe [Entwicklung](docs/entwicklung.md), „App am Mac starten“).
   Offen:
   1. Alte Startbefehle zuschneiden (BBL 2018, lakup 2017; Staffellauf 2012
@@ -40,8 +40,8 @@ Dokumentation mit **[geplant]** markiert.
      [QUELLEN](assets/audio/QUELLEN.md); alle auf 44,1 kHz vereinheitlichen (O4).
   2. ~~Erster Test der App am Koffer~~ Erledigt 2026-12-27: App läuft unter
      cage auf dem Pi 2B, Buzzer und Töne OK (siehe
-     [Test am Koffer](docs/test-koffer-phase2.md)); CPU-Last noch messen.
-  3. USB-Export (Phase 3), Architektur- und Bedienungsanleitung nachziehen.
+     [Test am Koffer](docs/test-koffer-phase2.md)); CPU 40 % eines Kerns, 52 °C.
+  3. ~~Dokumentation nachziehen~~ Erledigt 2026-12-27 (Architektur, Bedienung, Kurzanleitung). USB-Export folgt in Phase 3.
 - Sobald die Pilztaster verfügbar sind: `phase1/buzzer_test.py` damit
   wiederholen (O3).
 
@@ -59,6 +59,7 @@ Dokumentation mit **[geplant]** markiert.
 | [Entscheidungen & offene Punkte](docs/entscheidungen.md) | alle | Was wurde entschieden, was ist noch zu klären |
 | [Altsystem V1.13](docs/altsystem.md) | Technik | Dokumentation des alten Java-Systems |
 | [Hardwaretest Phase 1](phase1/README.md) | Technik | Ablauf und Skripte für den ersten Test am Koffer |
+| [Test am Koffer Phase 2](docs/test-koffer-phase2.md) | Technik | App am Koffer testen, Ergebnisse (CPU, Temperatur) |
 | [Projektplan](PLAN.md) | Entwicklung | Ursprünglicher Plan (englisch) |
 | [Änderungsprotokoll](CHANGELOG.md) | alle | Versionen und Änderungen |
 
@@ -70,13 +71,14 @@ CHANGELOG.md         Änderungsprotokoll
 PLAN.md              Projektplan (englisch)
 docs/                Dokumentation (deutsch)
 phase1/              Hardwaretest-Skripte (Display, Audio, Buzzer, Touch)
-app/                 [geplant] Timer-App (Python, PyQt5)
-assets/audio/        Aktuelle Startbefehle (zugeschnitten), Herkunft in QUELLEN.md
+app/                 Timer-App (Python, PyQt5), Einstieg app/main.py
+assets/audio/        Startbefehle (zugeschnitten) und Feedback-Töne, Herkunft in QUELLEN.md
 assets/audio/original/  Unveränderte Originale der Startbefehle
-assets/img/          [geplant] Wappen (PNG); weitere Töne aus V1.13 folgen
-tools/               Hilfswerkzeuge (Startbefehle zuschneiden)
-deploy/              [geplant] systemd-Unit, udev-Regel, Installationsskript
-tests/               [geplant] Unit-Tests für die Zeitlogik
+assets/fonts/        Schrift Barlow (SIL Open Font License)
+assets/img/          Wappen (PNG)
+tools/               Startbefehle zuschneiden, UI-Bildschirmfotos, Pi-Umgebungsprüfung
+deploy/              Konfigurationsvorlage, Test-Unit; [geplant] Kiosk-Dienst, Installationsskript
+tests/               Unit-Tests (pytest), Testdaten in tests/data/
 ```
 
 ## Übergabe mit dem Koffer

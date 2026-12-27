@@ -1,242 +1,299 @@
-# Architektur der neuen Timer-App **[geplant]**
+# Architektur der Timer-App
 
-Dieses Dokument beschreibt den Soll-Entwurf für Phase 2. Es wird bei der
-Umsetzung aktualisiert. Entscheidungen und ihre Begründung stehen in
-[entscheidungen.md](entscheidungen.md).
+Stand: Phase 2 (2026-12-27). Die App läuft am Mac und am Koffer (unter cage,
+siehe [Test am Koffer](test-koffer-phase2.md)). Noch offen: fester
+Kiosk-Dienst und USB-Export (Phase 3), Härtung (Phase 4). Entscheidungen und
+ihre Begründung stehen in [entscheidungen.md](entscheidungen.md).
 
 ## 1. Überblick
 
 ```
- Buzzer (BCM 24) --gpiozero--> InputSource --+
- Start/Stop-Buttons, Leertaste --> (Qt) -----+--> RunController --> ResultStore --> CSV (/data)
-                                             |   (Zustandsautomat)       |
-                                SoundPlayer <-+                          v
-                                (ALSA, vorgeladene WAVs)           UI (PyQt5, Vollbild)
+ Buzzer (BCM 24) --gpiozero--> BuzzerInput --(Qt-Signal)--+
+   (eigener Thread, Zeitstempel + Entprellung)             |
+ Maus (Buttons), Leertaste --> MainWindow ----------------+--> Session --> PracticeStore --> CSV
+                                     ^                    |    |  RunController (Zustandsautomat)
+                                     |                    |    |  Practice (Zeitenliste, Statistik)
+                                     +-- ScreenState <----+    |  rate() (Bewertung)
+                                                               +--> ProcessPlayer --> aplay
 ```
 
-| Modul | Aufgabe | Abhängig von Qt? |
+| Modul (`app/zeitnehmung/`) | Aufgabe | Qt? |
 |---|---|---|
-| `config` | `config.toml` laden und prüfen | nein |
-| `clock` | monotone Zeit (`time.monotonic_ns`) | nein |
-| `run_controller` | Zustandsautomat, Bewertung | nein |
-| `results` | Zeitenliste, Best/Mittel, Fehler, Löschen, CSV-Persistenz | nein |
-| `gpio_input` | Buzzer über gpiozero, Mock am Mac | nein |
-| `sound` | Töne abspielen, WAV-Dauer ermitteln | nein |
-| `ui` | Hauptfenster, Anzeige, Maus-/Tastatureingaben | ja |
-| `main` | Verdrahtung, Start | ja |
+| `config.py` | `config.toml` laden, prüfen, Standardwerte, Hinweise | nein |
+| `debounce.py` | Buzzer-Entprellung aus rohen Flanken | nein |
+| `run_controller.py` | Zustandsautomat, Laufdauer | nein |
+| `rating.py` | Bewertung gut/schlecht/besser als Mittel, Listenfarbe | nein |
+| `results.py` | Übung als Ereignisprotokoll, Bestzeit/Mittel, CSV mit fsync, Übungsnummer | nein |
+| `session.py` | verbindet alles, erzeugt den Anzeigezustand (`ScreenState`) | nein |
+| `sound.py` | WAV-Dauer, Wiedergabe über `aplay` (Mac: `afplay`) | nein |
+| `gpio_input.py` | Buzzer über gpiozero, Zeitstempel im Callback | nein |
+| `ui/view_model.py` | `ScreenState`, Zeitformat | nein |
+| `ui/theme.py` | Farben, Schriften, Qt-Stil | ja |
+| `ui/widgets.py` | große Zeit, Zeitenliste, Startbefehl-Auswahl | ja |
+| `ui/main_window.py` | Hauptfenster 1024×600, Lösch-Rückfrage | ja |
+| `app/main.py` | Start, Verdrahtung, 30-fps-Timer, Kommandozeile | ja |
 
-Die Logik (`run_controller`, `results`) ist ohne Qt und ohne Hardware
-testbar. Eingaben kommen als Ereignisse mit Zeitstempel an.
+Alles außer `ui/` und `main.py` ist ohne Qt und ohne Hardware testbar; die
+Zeit wird immer als Parameter übergeben (`time.monotonic_ns()`). Tests: siehe
+[Entwicklung](entwicklung.md#3-tests).
 
 ## 2. Zustandsautomat
 
 ```
             Taste/Buzzer                 Ende Startbefehl
   IDLE ------------------> START_SOUND ---------------------> RUNNING
-   ^                          |                                  |
-   |     Taste/Buzzer         |                                  | Taste/Buzzer
-   +------- (Abbruch) --------+                                  v
-   |                                                          FINISHED
-   +---------------- Ergebnis gespeichert, Ton gespielt ---------+
+   ^  ^                       |                                  |
+   |  |   Taste/Buzzer        |                                  | Taste/Buzzer
+   |  +---- (Abbruch) --------+                                  v
+   |                                       ≥ Mindestzeit     FINISHED
+   +------- < Mindestzeit (verworfen) ------------------------- (Ruhezustand,
+                                                                 wie IDLE)
 ```
 
 | Zustand | Ereignis | Aktion | Folgezustand |
 |---|---|---|---|
-| IDLE | press | Startbefehl abspielen, `t_start = t_press + Dauer_WAV + Latenz` | START_SOUND |
-| IDLE | press, Startton AUS (E16) | `t_start = t_press` | RUNNING |
-| START_SOUND | Zeit erreicht `t_start` | – | RUNNING |
-| START_SOUND | press | Ton stoppen, Lauf verwerfen | IDLE |
-| RUNNING | press | `t_stop = t_press`, Dauer berechnen | FINISHED |
-| FINISHED | Dauer < Mindestzeit | verwerfen | IDLE |
-| FINISHED | sonst | speichern, bewerten, Feedback-Ton | IDLE |
+| IDLE/FINISHED | press | Startbefehl abspielen, `t_start = t_press + Dauer_WAV + Latenz` | START_SOUND |
+| IDLE/FINISHED | press, Startton AUS (E16) | `t_start = t_press` | RUNNING |
+| START_SOUND | Zeit erreicht `t_start` (Timer) | – | RUNNING |
+| START_SOUND | press vor `t_start` | Ton stoppen, „Lauf abgebrochen“ (E6) | IDLE |
+| RUNNING | press | Dauer = `t_press − t_start`, auf ms abgeschnitten | FINISHED / IDLE |
+| – | Dauer < Mindestzeit | „Lauf unter 10 s verworfen“, nichts gespeichert | IDLE |
+| – | sonst | speichern, bewerten, Feedback-Ton, Lauf markieren (E21) | FINISHED |
 
-- Start-Button wirkt nur in IDLE, Stop-Button nur in START_SOUND/RUNNING.
-  Buzzer und Leertaste schalten um (wie im Altsystem).
-- Entprellung (Buzzer): **Zeitstempel = erste fallende Flanke** (Kontakt
-  berührt zum ersten Mal, maximale Genauigkeit). Danach werden alle Flanken
-  ignoriert, bis die Leitung **ununterbrochen `rearm_ms` (Standard 500 ms)
-  HIGH** war. Ein fester Sperrzeitraum (V1.13: 1000 ms) reicht nicht: Bei
-  langem Drücken oder Flattern würde nach Ablauf ein zweiter Druck erkannt und
-  z. B. der Lauf während des Startbefehls abgebrochen. Grundlage: Test vom
-  2026-12-27 (Lücken innerhalb eines Drucks bis 187 ms, Abstand zwischen
-  Drücken ≥ 330 ms); Wert nach Test mit echten Tastern prüfen (O3).
+- FINISHED ist ein Ruhezustand: Das Ergebnis bleibt sichtbar (Status „ZEIT“
+  in der Bewertungsfarbe), bis der nächste Lauf startet.
+- START-Button wirkt nur in Ruhe, STOP-Button (bzw. ABBRECHEN) nur während
+  eines Laufs. Buzzer und Leertaste schalten um.
+- Ein Druck nach `t_start`, bevor der Timer RUNNING gesetzt hat, zählt als
+  Stopp (kein Rennen zwischen Timer und Eingabe).
+
+### Entprellung (Buzzer)
+
+Zeitstempel = **erste fallende Flanke**. Danach werden alle Flanken ignoriert,
+bis die Leitung **ununterbrochen `rearm_ms` (Standard 500 ms) HIGH** war. Ein
+fester Sperrzeitraum (V1.13: 1000 ms) reicht nicht: Bei langem Drücken oder
+Flattern würde nach Ablauf ein zweiter Druck erkannt.
+
+Grundlage: Hand-Kurzschluss-Test vom 2026-12-27 (Lücken innerhalb eines
+Drucks bis 187 ms). Mit 500 ms werden zwei der zehn Drücke dieses Tests mit
+dem vorigen zusammengefasst (Abstand nur 331 bzw. 453 ms HIGH), mit 250 ms
+alle zehn erkannt. Für die Zeitmessung unerheblich (zwei Buzzer-Drücke
+innerhalb 0,5 s kommen im Lauf nicht vor). Endwert nach Test mit den
+Pilztastern (O3). Die Testdaten liegen in `tests/data/`.
 
 ## 3. Zeitmessung
 
-- Uhr: `time.monotonic_ns()`. Unabhängig von Systemzeit-Änderungen (NTP).
-- **Stopp-Zeitpunkt** = Zeitstempel des GPIO-Ereignisses, genommen im
-  gpiozero-Callback, nicht beim Zeichnen der UI.
-- **Start-Zeitpunkt** = Druckzeitpunkt + WAV-Dauer + gemessene
-  Ausgabelatenz (aus Phase 1, `audio_test.py`). Die WAV-Dateien enden genau
-  mit dem letzten Wort des Befehls (zugeschnitten). Nicht vom
-  „Wiedergabe-beendet“-Ereignis abhängig (das war im Altsystem ungenau).
-- Anzeige: Aktualisierung ~30 Bilder/s per `QTimer`; die angezeigte Zeit wird
-  bei jedem Bild aus den Zeitstempeln berechnet. Die gemessene Zeit hängt
-  nicht von der Bildrate ab. Kein Dauerschleifen-Thread (Altsystem: 100 %
-  CPU auf einem Kern).
-- Anzeigeformat `SS,hh` (Hundertstel, abgeschnitten wie im Altsystem).
+- Uhr: `time.monotonic_ns()`, unabhängig von Systemzeit-Änderungen.
+- **Stopp-Zeitpunkt** = Zeitstempel im gpiozero-Callback (eigener Thread),
+  vor jeder UI-Verarbeitung. Der Druck wird per Qt-Signal an den UI-Thread
+  übergeben, der Zeitstempel reist mit.
+- **Start-Zeitpunkt** = Druckzeitpunkt + WAV-Dauer + `audio_latency_ms`. Die
+  WAV-Dateien enden mit dem letzten Wort (E14). Kein „Wiedergabe-beendet“-
+  Ereignis.
+- Anzeige: `QTimer` mit 33 ms (~30 Bilder/s). Während eines Laufs wird nur
+  die große Zeit und der Fortschrittsbalken aktualisiert, und davon nur die
+  **geänderten Ziffern** neu gezeichnet (Ziffern haben feste Zellbreite).
+  Das übrige Fenster wird nur bei Ereignissen neu aufgebaut.
+- Gemessen am Pi 2B (2026-12-27, Zeit läuft): App 40 % eines Kerns, cage
+  12 %, gesamt 86 % Leerlauf, 50–52 °C.
+- Anzeigeformat `SS,hh` (Hundertstel abgeschnitten wie im Altsystem), ab
+  100 s dreistellig (`SSS,hh`, Schrift wird kleiner).
 
 ## 4. Bewertung
 
 Mit Zielzeit `T` (Schieberegler), Band `m` (Standard 3 s), Dauer `d`, Mittelwert
 `M` (inkl. aktuellem Lauf und Fehler-Läufen):
 
-| Bedingung | Bewertung | Ton |
-|---|---|---|
-| `d < T − m` | gut | `applause.wav` |
-| `d > T + m` | schlecht | `bad.wav` |
-| sonst und `d < M` | besser als Mittel | `anton.wav` |
-| sonst | – | keiner |
+| Bedingung | Bewertung | Anzeige | Ton |
+|---|---|---|---|
+| `d < T − m` | gut | GUT (grün) | `applause.wav` |
+| `d > T + m` | schlecht | ZU LANGSAM (rot) | `bad.wav` |
+| sonst und `d < M` | besser als Mittel | BESSER ALS MITTEL (schwarz) | `anton.wav` |
+| sonst | – | ZIELBEREICH (grau) | keiner |
 
-Listenfarbe: grün wenn `d ≤ T`, rot wenn `d > T`, blau wenn als Fehler
-markiert. **Bestzeit: nur Läufe ohne Fehler-Markierung. Mittelwert: alle
-Läufe, inklusive Fehler-Läufe** (E17, wie V1.13). Sind alle Läufe als Fehler
-markiert, zeigt die Bestzeit „–“; der Mittelwert wird normal angezeigt.
+Grenzen sind streng: genau `T − m` ist nicht „gut“, genau `T + m` nicht
+„schlecht“, genau `M` nicht „besser“.
 
-## 5. Konfiguration
+Listenfarbe (Balken links neben der Zeit): grün wenn `d ≤ T`, rot wenn
+`d > T`, blau wenn als Fehler markiert. Es gilt die **aktuelle** Zielzeit;
+die Zielzeit zum Zeitpunkt des Laufs steht zusätzlich in der CSV-Datei.
 
-Datei im TOML-Format (Python `tomllib`, ab Python 3.11 eingebaut). Pfad über
-Umgebungsvariable `ZEITNEHMUNG_CONFIG`, Standard
-`/etc/zeitnehmung/config.toml`. Entwurf:
+**Bestzeit: nur Läufe ohne Fehler-Markierung. Mittelwert: alle Läufe,
+inklusive Fehler-Läufe** (E17). Sind alle Läufe als Fehler markiert, zeigt
+die Bestzeit „–“. Mittelwert auf ms abgeschnitten.
 
-```toml
-[timing]
-min_valid_s = 10          # shorter runs are discarded
-rearm_ms = 500            # buzzer re-armed after the line was HIGH this long
-audio_latency_ms = 0      # measured with phase1/audio_test.py
+## 5. Oberfläche
 
-[rating]
-threshold_default_s = 40
-threshold_min_s = 15
-threshold_max_s = 60
-margin_s = 3
+Bildschirm 1024×600, nur Maus (Touch abgeschaltet, E8), optional Tastatur.
 
-[gpio]
-buzzer_bcm = 24
-
-[audio]
-device = "plughw:CARD=Headphones"
-good = "applause.wav"
-bad = "bad.wav"
-better_than_mean = "anton.wav"
-
-[storage]
-data_dir = "/data/zeitnehmung"
-
-[[start_sounds]]
-name = "Angriffsbefehl LFLB (Bronze/Silber)"
-wav = "4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB.wav"
-icon = "OOE_klein.png"
-
-[[start_sounds]]
-name = "Staffel Start Aktiv (synchron)"
-wav = "4.3.038_AID_FLA_Bronze_Silber_Start_Aktiv_Staffel_synchron.wav"
-icon = "OOE_Staffel.png"
-
-# Further start sounds from V1.13 (E18: all are kept). Trim before use, see
-# assets/audio/QUELLEN.md. Angriffsbefehl_ooe_19.wav is omitted (= LFLB).
-[[start_sounds]]
-name = "BBL Niedermayr 2018"
-wav = "Angriffsbefehl_Loeschangriff_BBL_Niedermayr_2018_v02.wav"
-icon = "OOE_klein.png"
-
-[[start_sounds]]
-name = "OÖ"
-wav = "Angriffsbefehl-OOE.wav"
-icon = "OOE_small_alt.png"
-
-[[start_sounds]]
-name = "LUX"
-wav = "2016_Angriffsbefehl_LUX.wav"
-icon = "LUX.png"
-
-[[start_sounds]]
-name = "WKC"
-wav = "Angriffsbefehl-WKC.wav"
-icon = "NOE.png"
-
-[[start_sounds]]
-name = "Lasberg 2016"
-wav = "Angriff_Lasberg.wav"
-icon = "Lasberg.png"
-
-[[start_sounds]]
-name = "Lasberg 2017"
-wav = "lakup-2017.wav"
-icon = "Lasberg.png"
-
-[[start_sounds]]
-name = "Staffellauf 2012"
-wav = "Staffellauf_Start_Aktiv_2012.wav"
-icon = "OOE_Staffel.png"
+```
++--------------------------------------------------------------------+
+| BEWERBSGRUPPE RAINBACH | ÜBUNG 13                 [ BEREIT ]        |  Kopf (schwarz)
++-------------------------------------------+------------------------+
+| LAUFZEIT                          LAUF 07 | BESTZEIT  MITTEL LÄUFE |
+|                                           |  36,64    39,72    7   |
+|   36,64        (große Zeit)               +------------------------+
+|                                           | LAUF ZEIT | LAUF ZEIT  |
+| ▬▬▬▬▬▬▬▬▬ (Fortschritt Startbefehl)       | ▌07 36,64 | ▌06 37,92  |
+| [GUT] −3,36 zur Zielzeit · neue Bestzeit  | ▌05 40,31 | ▌04 38,74  |
+| +---------------------------------------+ |  ...  (14 Läufe)       |
+| |              START                    | | [FEHLER]  [LÖSCHEN]    |
+| +---------------------------------------+ |                        |
++-------------------------------------------+------------------------+
+| [Wappen Startbefehl 1/9 >] STARTTON [EIN|AUS] | ZIELZEIT 40 s ===o=== | [USB-EXPORT] |
++--------------------------------------------------------------------+
 ```
 
-Die Zeit startet am Ende der Datei. Startbefehle werden deshalb vorab so
-zugeschnitten, dass die Datei endet, sobald der Befehl vollständig gesagt ist
-(Entscheidung E14, Werkzeug `tools/trim_start_sound.py`, Details in
-[assets/audio/QUELLEN.md](../assets/audio/QUELLEN.md)). Die App prüft beim
-Start, dass jede Startbefehl-Datei lesbar ist, und zeigt sonst einen Hinweis.
+- **Statusfeld** oben rechts: BEREIT (grau), ACHTUNG (gelb, Startbefehl
+  läuft), LÄUFT (rot), ZEIT (Farbe der Bewertung).
+- **Aktionsknopf**: START (schwarz), ABBRECHEN (gelb, während des
+  Startbefehls), STOP (rot).
+- **Zeitenliste** in zwei Spalten, neuester Lauf oben links, Lesereihenfolge
+  links→rechts, dann nach unten. 14 Läufe sichtbar, Mausrad blättert um ganze
+  Zeilen (nie halb abgeschnittene Zeilen), dünner Positionsbalken rechts.
+  Nach jedem neuen Lauf springt die Liste nach oben.
+- **Markierung** (E21): Nach jedem gültigen Lauf ist dieser Lauf markiert,
+  damit FEHLER direkt nach dem Lauf ein Klick ist. Solange Läufe vorhanden
+  sind, ist immer genau einer markiert. Nach dem Löschen wird der neueste
+  verbleibende markiert.
+- **Löschen** mit Rückfrage als Einblendung im Fenster (kein eigenes Fenster,
+  verträgt sich mit cage). Startet währenddessen ein Lauf, verschwindet sie.
+- Während eines Laufs sind Liste-Aktionen, Zielzeit, Startbefehl und Startton
+  gesperrt.
+- **Hinweisleiste** (gelb, unter dem Kopf): Konfigurationsfehler, fehlende
+  Ton-Dateien, Buzzer nicht verfügbar, Speichern fehlgeschlagen.
+- Tastatur: Leertaste = Buzzer, Esc schließt die Lösch-Rückfrage. Buttons
+  nehmen keinen Tastaturfokus (sonst würde die Leertaste sie auslösen).
 
-Fehlerhafte Konfiguration: App startet mit Standardwerten und zeigt einen
-Hinweis, statt in einer Neustart-Schleife zu hängen.
+### Gestaltung
 
-## 6. Datenablage
+Hell und kontrastreich für den Einsatz im Freien; flache Flächen, Linien
+statt Karten, eckige Formen, keine Verläufe und Schatten (kosten auf dem Pi
+2B Rechenzeit). Farbe nur mit Bedeutung:
 
-- **Keine Uhrzeit, kein Datum** (E19). Dateien sind fortlaufend nummeriert:
-  `/data/zeitnehmung/uebung_0001.csv`, `uebung_0002.csv`, …
-- **Jeder App-Start = neue Übung** (E20): Die Nummer N ist die höchste
-  vorhandene Nummer + 1. Die Datei wird erst beim ersten gültigen Lauf
-  angelegt (keine leeren Dateien, keine Lücken). Ein Neustart mitten in der
-  Übung (Absturz, Stromausfall) beginnt eine neue Übung; die bisherigen Zeiten
-  bleiben in der vorigen Datei erhalten. Kein Button „Neue Übung“.
-- Die Anzeige zeigt „Übung N“. Bestzeit und Mittelwert beziehen sich nur auf
-  die aktuelle Übung.
-- Export einmal pro Saison: alle `uebung_*.csv` auf den USB-Stick. Bei
-  ~50 Läufen pro Übung sind die Dateien wenige kB groß; Platz ist auch über
-  viele Saisonen kein Thema.
-- Die Zeitmessung selbst nutzt die monotone Uhr und braucht keine Uhrzeit.
-- Jede Änderung wird sofort geschrieben (`flush` + `fsync`).
-- Neue Zeit: Zeile anhängen. Fehler-Markierung / Löschen: als eigene Zeile
-  protokolliert (Ereignisprotokoll), damit nie bestehende Daten überschrieben
-  werden. Bei der Anzeige wird der Zustand der Übung aus dem Protokoll
-  rekonstruiert.
+| Farbe | Wert | Bedeutung |
+|---|---|---|
+| Hintergrund | `#F3F2EE` | warmes Off-White, weniger Blendung als Reinweiß |
+| Schrift | `#111111` | |
+| Rot | `#C8102E` | STOP, über Zielzeit, läuft |
+| Grün | `#0A7A3C` | unter Zielzeit, gut |
+| Blau | `#1B4FC4` | Fehler-Markierung |
+| Gelb | `#F2A900` | Startbefehl läuft |
+
+Schrift: **Barlow Semi Condensed** (Zahlen) und **Barlow** (Text), SIL Open
+Font License, im Repository unter `assets/fonts/` (am Pi kein apt-Paket
+nötig). Ziffern werden in gleich breiten Zellen gezeichnet, damit die laufende
+Zeit nicht seitlich springt. Farbwerte in `ui/theme.py`.
+
+Bildschirmfotos aller Zustände ohne Logik: `tools/ui_mockup.py`.
+
+## 6. Konfiguration
+
+TOML-Datei, gelesen mit `tomllib`. Pfad: Kommandozeile `--config`, sonst
+Umgebungsvariable `ZEITNEHMUNG_CONFIG`, sonst `/etc/zeitnehmung/config.toml`.
+Vorlage mit allen Werten und Kommentaren: [`deploy/config.toml`](../deploy/config.toml).
+
+| Abschnitt | Werte (Standard) |
+|---|---|
+| `[timing]` | `min_valid_s` (10), `rearm_ms` (500), `audio_latency_ms` (0, O4) |
+| `[rating]` | `threshold_default_s` (40), `threshold_min_s` (15), `threshold_max_s` (60), `margin_s` (3) |
+| `[gpio]` | `buzzer_bcm` (24) |
+| `[audio]` | `device` (`plughw:CARD=Headphones`), `good`, `bad`, `better_than_mean` |
+| `[storage]` | `data_dir` (`/data/zeitnehmung`), Kommandozeile `--data-dir` hat Vorrang |
+| `[paths]` | `assets_dir` (Standard: `assets/` neben `app/`) |
+| `[[start_sounds]]` | je Befehl `name`, `wav`, `icon` |
+
+Fehlerverhalten (die App bleibt immer bedienbar, keine Neustart-Schleife):
+
+- Datei fehlt oder ist kein gültiges TOML → alle Standardwerte, Hinweis.
+- Einzelner Wert mit falschem Typ oder unbekannt → Standardwert, Hinweis.
+- Zielzeit-Bereich unstimmig oder negative Zeitwerte → Standardwerte des
+  Abschnitts, Hinweis.
+- Startbefehl-Datei fehlt oder unlesbar → Befehl wird weggelassen, Hinweis.
+  Bleibt keiner übrig: Start nur ohne Startton.
+- Feedback-Ton fehlt → Hinweis, Rest funktioniert.
+
+Die Zeit startet am Ende der Startbefehl-Datei. Startbefehle werden deshalb
+vorab zugeschnitten (E14, `tools/trim_start_sound.py`, Details in
+[assets/audio/QUELLEN.md](../assets/audio/QUELLEN.md)). In der Vorlage sind
+nur die beiden zugeschnittenen Befehle aktiv, die sieben alten (E18) stehen
+auskommentiert bereit.
+
+## 7. Datenablage
+
+- **Keine Uhrzeit, kein Datum** (E19). Dateien fortlaufend nummeriert:
+  `uebung_0001.csv`, `uebung_0002.csv`, … im Datenverzeichnis.
+- **Jeder App-Start = neue Übung** (E20): Nummer = höchste vorhandene + 1
+  (Lücken stören nicht). Die Datei entsteht erst beim ersten gültigen Lauf.
+  Die Anzeige zeigt „Übung N“; Bestzeit und Mittelwert gelten nur für die
+  aktuelle Übung.
+- Jede Änderung wird sofort angehängt (`flush` + `fsync`, beim Anlegen auch
+  das Verzeichnis). Bestehende Zeilen werden nie geändert.
+- Kann nicht geschrieben werden (Karte voll, schreibgeschützt): Zeiten
+  bleiben im Speicher, Hinweis „Speichern fehlgeschlagen“.
 
 ```csv
 event,run_id,duration_ms,start_sound,threshold_s
 run,1,38127,4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB.wav,40
-run,2,41070,4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB.wav,40
+run,2,41070,none,40
 penalty_on,2,,,
+penalty_off,2,,,
 delete,1,,,
 ```
 
-Bei Startton AUS steht in `start_sound` der Wert `none`.
+| `event` | Bedeutung |
+|---|---|
+| `run` | gültiger Lauf; `start_sound` = Datei oder `none` (Startton AUS) |
+| `penalty_on` / `penalty_off` | Fehler-Markierung gesetzt / entfernt |
+| `delete` | Lauf gelöscht |
 
-## 7. Geplante Verzeichnisstruktur
+Lauf-Nummern werden nie wiederverwendet (auch nicht nach dem Löschen). Beim
+Einlesen (`results.load_practice`) wird der Zustand aus den Ereignissen
+rekonstruiert; unvollständige oder fehlerhafte Zeilen (z. B. abgerissene
+letzte Zeile nach Stromausfall) werden übersprungen.
+
+Export auf USB-Stick: **[geplant, Phase 3]**.
+
+## 8. Ton
+
+- Wiedergabe als Kindprozess `aplay -q -D <device> <datei>` (am Mac `afplay`).
+  Dasselbe Werkzeug wie bei der Latenzmessung in Phase 1, daher gelten die
+  dort gemessenen Werte (O4). Die UI blockiert nie.
+- Neuer Lauf beendet einen noch laufenden Feedback-Ton; Abbruch beendet den
+  Startbefehl. Beendete Prozesse werden im Leerlauf eingesammelt (keine
+  Zombie-Prozesse).
+- Die WAV-Dauer wird beim Start mit dem Python-Modul `wave` ermittelt.
+
+## 9. Verzeichnisstruktur
 
 ```
 app/
-  main.py
+  main.py                      Start, Verdrahtung, Kommandozeile
   zeitnehmung/
-    config.py  clock.py  run_controller.py  results.py
-    gpio_input.py  sound.py  ui.py
+    config.py  debounce.py  rating.py  results.py  run_controller.py
+    session.py  sound.py  gpio_input.py
+    ui/  theme.py  view_model.py  widgets.py  main_window.py
 assets/
-  audio/   audio/original/   img/
-tools/
-  trim_start_sound.py
+  audio/  audio/original/  fonts/  img/
 deploy/
-  install.sh  zeitnehmung.service  99-ignore-touchscreen.rules  config.toml
-tests/
-  test_run_controller.py  test_results.py  test_config.py
+  config.toml                  Konfigurationsvorlage
+  zeitnehmung-dev@.service     Test-Unit (Phase 2, nicht beim Booten aktiv)
+  run-dev.sh                   Start-Skript der Test-Unit (protokolliert Umgebung)
+tests/                         pytest, Testdaten in tests/data/
+tools/
+  trim_start_sound.py  ui_mockup.py  pi_env_check.py
 ```
 
-## 8. Laufzeitumgebung
+Kiosk-Dienst, Installationsskript und udev-Regel folgen in Phase 3.
 
-| Komponente | Wahl |
-|---|---|
-| Betriebssystem | Raspberry Pi OS Lite 32-bit |
-| Python | System-Python aus apt (kein venv auf dem Pi) |
-| GUI | PyQt5 aus apt (`python3-pyqt5`) |
-| Anzeige | `cage` (Wayland-Kiosk), Fallback Qt `eglfs` |
-| GPIO | `gpiozero` + `lgpio` aus apt |
-| Ton | ALSA, WAVs beim Start vorgeladen |
-| Start | systemd, `Restart=always` |
+## 10. Laufzeitumgebung
+
+| Komponente | Wahl | Stand am Koffer (2026-12-27) |
+|---|---|---|
+| Betriebssystem | Raspberry Pi OS Lite 32-bit | Raspbian 13 trixie, Kernel 6.18 |
+| Python | System-Python aus apt (kein venv) | 3.13.5 |
+| GUI | PyQt5 aus apt (`python3-pyqt5`) | PyQt 5.15.11, Qt 5.15.15 |
+| Anzeige | `cage` (Wayland-Kiosk), Fallback Qt `eglfs` | cage funktioniert |
+| GPIO | `gpiozero` + `lgpio` aus apt | OK |
+| Ton | `aplay` (alsa-utils) | OK |
+| Start | systemd | Test-Unit von Hand; Kiosk-Dienst in Phase 3 |
