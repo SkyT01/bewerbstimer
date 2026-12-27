@@ -16,7 +16,7 @@ Raspbian Jessie, 2015–2020).
 | 0 | Altsystem sichern (SD-Karten-Image) | erledigt (2026-12-26) |
 | 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Pilztaster messen, sobald verfügbar |
 | 2 | Neue Timer-App (am Mac entwickelt) | erledigt (2026-12-27): läuft am Koffer, Buzzer und Töne OK |
-| 3 | Kiosk-Betrieb am Pi (systemd + cage), USB-Export | in Arbeit (seit 2026-12-27): gebaut, Test am Koffer offen |
+| 3 | Kiosk-Betrieb am Pi (systemd + cage) | in Arbeit (seit 2026-12-27): gebaut, Test am Koffer offen |
 | 4 | Härtung (Read-only-Root, Datenpartition) | geplant |
 | 5 | Praxistest beim Training | geplant |
 
@@ -37,8 +37,8 @@ Dokumentation mit **[geplant]** markiert.
   alle neun Startbefehle mit 44,1 kHz am Koffer angehört, Audio-Latenz 30 ms
   (O4).
 - **Phase 3 läuft** (Freigabe 2026-12-27). Gebaut und am Mac getestet
-  (86 Tests): Kiosk-Dienst `zeitnehmung.service`, `deploy/install.sh`,
-  USB-Export (E22, E23). **Offen:** Test am Koffer nach
+  (71 Tests): Kiosk-Dienst `zeitnehmung.service`, `deploy/install.sh` (E23).
+  Kein USB-Export (E22). **Offen:** Test am Koffer nach
   [Test Phase 3](docs/test-koffer-phase3.md).
 - Sobald die Pilztaster verfügbar sind: `phase1/buzzer_test.py` damit
   wiederholen (O3).
@@ -58,7 +58,7 @@ Dokumentation mit **[geplant]** markiert.
 | [Altsystem V1.13](docs/altsystem.md) | Technik | Dokumentation des alten Java-Systems |
 | [Hardwaretest Phase 1](phase1/README.md) | Technik | Ablauf und Skripte für den ersten Test am Koffer |
 | [Test am Koffer Phase 2](docs/test-koffer-phase2.md) | Technik | App am Koffer testen, Ergebnisse (CPU, Temperatur) |
-| [Test am Koffer Phase 3](docs/test-koffer-phase3.md) | Technik | Installation, Autostart, Absturz-Neustart, USB-Export |
+| [Test am Koffer Phase 3](docs/test-koffer-phase3.md) | Technik | Installation, Autostart, Absturz-Neustart |
 | [Projektplan](PLAN.md) | Entwicklung | Ursprünglicher Plan (englisch) |
 | [Änderungsprotokoll](CHANGELOG.md) | alle | Versionen und Änderungen |
 
@@ -76,7 +76,7 @@ assets/audio/original/  Unveränderte Originale der Startbefehle
 assets/fonts/        Schrift Barlow (SIL Open Font License)
 assets/img/          Wappen (PNG)
 tools/               Startbefehle zuschneiden, UI-Bildschirmfotos, Pi-Umgebungsprüfung
-deploy/              install.sh, Kiosk-Dienst, Konfigurationsvorlage, USB-Helfer, Test-Unit
+deploy/              install.sh, Kiosk-Dienst, Konfigurationsvorlage, Test-Unit
 tests/               Unit-Tests (pytest), Testdaten in tests/data/
 ```
 

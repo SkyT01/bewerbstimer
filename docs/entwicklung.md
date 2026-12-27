@@ -43,7 +43,7 @@ python3 -m venv .venv
 python3 -m pytest -q tests                 # am Pi (python3-pytest aus apt)
 ```
 
-86 Tests (Stand 2026-12-27), am Mac ca. 3 s, am Pi 2B einige Sekunden.
+71 Tests (Stand 2026-12-27), am Mac ca. 2 s, am Pi 2B einige Sekunden.
 
 | Datei | Prüft |
 |---|---|
@@ -55,8 +55,6 @@ python3 -m pytest -q tests                 # am Pi (python3-pytest aus apt)
 | `test_session.py` | ganzer Ablauf mit Tönen und Datei, Markierung des letzten Laufs (E21), Sperren während des Laufs, Neustart = neue Übung, fehlende WAVs, Speicherfehler, Audio-Latenz |
 | `test_sound.py` | WAV-Dauer, unlesbare Dateien, Einsammeln beendeter Ton-Prozesse |
 | `test_time_display.py` | Teil-Neuzeichnen der großen Zeit deckt alle geänderten Pixel ab |
-| `test_export.py` | Export-Ordner zählt hoch, lesbare Tabellen (Zeit abgeschnitten, Fehler, Startbefehl-Name), Übersicht, Rohdaten, Excel-Format (BOM, CRLF) |
-| `test_usb_export.py` | Ablauf mit nachgebautem Helfer: Einhängen, Schreiben, Aushängen; kein Stick, Helfer fehlt, Schreib- und Aushängefehler |
 
 Zusätzlich: `tools/ui_mockup.py` (Bildschirmfotos aller Zustände) und
 `tools/pi_env_check.py` (Pakete, Gruppen, Schriften am Pi).
@@ -80,9 +78,6 @@ Zum schnellen Probieren ohne Installation die Test-Unit
 (`sudo systemctl start zeitnehmung-dev@<benutzer>`, siehe
 [Test am Koffer](test-koffer-phase2.md) Abschnitt 3). Sie beendet den
 Kiosk-Dienst; danach `sudo systemctl start zeitnehmung`.
-
-USB-Export am Mac ohne Stick: `--export-dir tmp/export` an `app/main.py`
-anhängen, die Dateien landen dann in diesem Ordner.
 
 Im Betrieb nur über Git (`git pull` + `deploy/install.sh`), damit der Stand
 auf dem Pi immer einem Commit entspricht.

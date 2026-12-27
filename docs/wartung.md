@@ -37,18 +37,12 @@ Ablageort: **[eintragen]** (derzeit lokal auf dem Mac des Entwicklers).
 
 ## Zeiten sichern
 
-- Zeiten liegen in `/data/zeitnehmung/uebung_NNNN.csv` (Ereignisprotokoll,
-  Aufbau siehe [Architektur](architektur.md#7-datenablage)).
-- Export über den Button **USB-EXPORT** (siehe
-  [Bedienung](bedienung.md#7-zeiten-exportieren)).
-- Alternativ per SSH (Mac): `scp '<benutzer>@bwgtime.local:/data/zeitnehmung/*.csv' .`
-
-USB-Export von Hand prüfen (SSH, Stick steckt):
+Zeiten liegen in `/data/zeitnehmung/uebung_NNNN.csv` (Ereignisprotokoll,
+Aufbau siehe [Architektur](architektur.md#7-datenablage)). Die App hat
+keinen Export-Knopf (E22). Bei Bedarf per SSH vom Mac/PC abholen:
 
 ```sh
-sudo -u timer sudo -n /usr/local/sbin/zeitnehmung-usb mount     # prints /run/zeitnehmung-usb
-ls -l /run/zeitnehmung-usb
-sudo -u timer sudo -n /usr/local/sbin/zeitnehmung-usb unmount
+scp '<benutzer>@bwgtime.local:/data/zeitnehmung/*.csv' .
 ```
 
 ## Konfiguration ändern
@@ -124,9 +118,6 @@ systemctl status zeitnehmung
 | Maus geht nicht | udev-Regel trifft Maus | Regel in `/etc/udev/rules.d/99-ignore-touchscreen.rules` prüfen |
 | Zeiten nach Neustart weg | Datenpartition nicht gemountet | `findmnt /data` |
 | Nur blinkender Cursor | Dienst läuft nicht | `systemctl status zeitnehmung`, `journalctl -u zeitnehmung -b` |
-| „Kein USB-Stick gefunden“ | Stick NTFS/ext4 oder nicht erkannt | `lsblk -f` (soll `vfat` oder `exfat` zeigen); Stick am Mac/PC als FAT32 oder exFAT formatieren |
-| „USB-Export nicht möglich (Helfer fehlt)“ | Helfer oder sudo-Regel fehlt | `sudo ./deploy/install.sh` erneut; Test siehe „Zeiten sichern“ |
-| „Stick nicht abziehen“ | Aushängen fehlgeschlagen | `journalctl -u zeitnehmung -b`; Koffer ausschalten, dann abziehen |
 | Konsole nötig, App läuft | – | USB-Tastatur, Strg+Alt+F2 (zurück: Strg+Alt+F1) oder SSH |
 
 ## Notfall: Altsystem verwenden

@@ -34,7 +34,7 @@ sind jeweils angegeben.
 | |              START                    | |                        |
 | +---------------------------------------+ | [FEHLER]  [LÖSCHEN]    |
 +-------------------------------------------+------------------------+
-| [Wappen  Startbefehl 1/9  >]  STARTTON [EIN|AUS] | ZIELZEIT 40 s ==o== | [USB-EXPORT] |
+| [Wappen  Startbefehl 1/9  >]  STARTTON [EIN|AUS] | ZIELZEIT 40 s ========o======= |
 +--------------------------------------------------------------------+
 ```
 
@@ -43,7 +43,7 @@ sind jeweils angegeben.
 | Kopfzeile | Übungsnummer; rechts das **Statusfeld**: BEREIT (grau), ACHTUNG (gelb, Startbefehl läuft), LÄUFT (rot), ZEIT (Farbe der Bewertung) |
 | Links | große Laufzeit, Bewertung des letzten Laufs, großer **Aktionsknopf** |
 | Rechts | Bestzeit, Mittelwert, Anzahl Läufe; Zeitenliste in zwei Spalten; FEHLER, LÖSCHEN |
-| Unten | Startbefehl (Wappen), Startton EIN/AUS, Zielzeit, USB-Export |
+| Unten | Startbefehl (Wappen), Startton EIN/AUS, Zielzeit |
 | Gelbe Leiste unter der Kopfzeile | erscheint nur bei Problemen (z. B. „Buzzer nicht verfügbar“, „Speichern fehlgeschlagen“) |
 
 Zeitformat: Sekunden,Hundertstel (z. B. `38,12`). Die Hundertstel werden
@@ -127,32 +127,11 @@ Befehl („Startbefehl 2 / 9“). Die Liste der Befehle steht in der
 Konfigurationsdatei (siehe [Wartung](wartung.md#neuen-startbefehl-hinzufügen)).
 Ist Startton AUS, erscheint das Feld blass.
 
-## 7. Zeiten exportieren
+## 7. Gespeicherte Zeiten
 
-1. USB-Stick (FAT32 oder exFAT, wie neu gekauft) anstecken.
-2. **USB-EXPORT** klicken (nicht während eines Laufs möglich). Es erscheint
-   „USB-Export läuft …“.
-3. Meldung abwarten, z. B. „12 Übungen → export_003 – Stick abziehen“. Der
-   Stick ist dann bereits ausgehängt und kann sofort abgezogen werden.
-
-Auf dem Stick entsteht bei jedem Export ein **neuer** Ordner
-`zeitnehmung/export_001`, `export_002`, … (nichts wird überschrieben):
-
-| Datei | Inhalt |
-|---|---|
-| `uebersicht.csv` | eine Zeile pro Übung: Läufe, davon mit Fehler, Bestzeit ohne Fehler, Mittelwert |
-| `uebung_0001.csv`, … | alle Läufe einer Übung: Lauf, Zeit, Fehler, Startbefehl, Zielzeit |
-| `rohdaten/` | die Originaldateien der SD-Karte (für die Technik) |
-
-Die Dateien öffnen sich direkt in Excel (Dezimalkomma). Sie haben kein Datum
-(der Pi hat keine Uhr, E19); die Übungsnummer ist fortlaufend. Gedacht ist
-ein Export pro Saison (E20). Die Dateien bleiben danach auf der SD-Karte.
-
-| Meldung | Bedeutung |
-|---|---|
-| Kein USB-Stick gefunden (FAT32/exFAT) | Stick nicht erkannt oder anders formatiert (z. B. NTFS) |
-| Export fehlgeschlagen (Stick voll oder defekt?) | Schreiben ging nicht; anderen Stick versuchen |
-| Stick nicht abziehen – Auswerfen fehlgeschlagen | Technik verständigen oder Koffer ausschalten, dann abziehen |
+Alle Übungen bleiben auf der SD-Karte gespeichert (`uebung_0001.csv`, …).
+Einen Export-Knopf gibt es nicht (E22); bei Bedarf holt die Technik die
+Dateien (siehe [Wartung](wartung.md#zeiten-sichern)).
 
 ## 8. Ausschalten
 

@@ -1,12 +1,12 @@
 # Test am Koffer: Kiosk-Betrieb Phase 3
 
-Prüft Installation, Autostart, Neustart nach Absturz und USB-Export auf dem
-Pi 2B im Koffer. Voraussetzung: Phase-2-Test erledigt
+Prüft Installation, Autostart und Neustart nach Absturz auf dem Pi 2B im
+Koffer. Voraussetzung: Phase-2-Test erledigt
 ([Test Phase 2](test-koffer-phase2.md)), Pakete `python3-pyqt5` und `cage`
 installiert.
 
 Host `bwgtime.local`, Benutzer `sroebl`. Befehle mit „Mac“ im Projektordner am
-Mac, alle anderen am Pi (per SSH). Ergebnisse unten in Abschnitt 7 eintragen.
+Mac, alle anderen am Pi (per SSH). Ergebnisse unten in Abschnitt 6 eintragen.
 
 ## 1. Dateien übertragen (Mac)
 
@@ -32,7 +32,7 @@ Prüfen:
 ```sh
 id timer
 cat /opt/zeitnehmung/VERSION
-ls -l /etc/zeitnehmung /data/zeitnehmung /usr/local/sbin/zeitnehmung-usb /etc/sudoers.d/zeitnehmung
+ls -l /etc/zeitnehmung /data/zeitnehmung
 systemctl is-enabled zeitnehmung getty@tty1
 ```
 
@@ -86,32 +86,7 @@ Danach per SSH (Fehler beim ersten Start, offen aus Phase 2):
 journalctl -u zeitnehmung -b --no-pager -n 40
 ```
 
-## 6. USB-Export
-
-Stick FAT32 (oder exFAT) anstecken, nach ein paar Läufen **USB-EXPORT**
-klicken.
-
-| Nr. | Prüfung | Erwartet |
-|---|---|---|
-| B12 | Meldung | „USB-Export läuft …“, dann „N Übungen → export_001 – Stick abziehen“ |
-| B13 | Stick ausgehängt | `findmnt /run/zeitnehmung-usb` zeigt nichts |
-| B14 | Inhalt am Mac/PC | `zeitnehmung/export_001/` mit `uebersicht.csv`, `uebung_000N.csv`, `rohdaten/` |
-| B15 | Excel | Tabellen öffnen sich mit Spalten, Zeiten mit Komma, Umlaute korrekt |
-| B16 | Zweiter Export | neuer Ordner `export_002`, `export_001` unverändert |
-| B17 | Ohne Stick | „Kein USB-Stick gefunden (FAT32/exFAT)“ |
-| B18 | Export während Zeitnahme | Knopf während des Laufs gesperrt |
-
-Bei Problemen:
-
-```sh
-journalctl -u zeitnehmung -b --no-pager -n 40
-lsblk -f
-ls -l /dev/disk/by-id/
-sudo -u timer sudo -n /usr/local/sbin/zeitnehmung-usb mount
-sudo -u timer sudo -n /usr/local/sbin/zeitnehmung-usb unmount
-```
-
-## 7. Ergebnisse
+## 6. Ergebnisse
 
 | Nr. | Ergebnis | Bemerkung |
 |---|---|---|
@@ -126,15 +101,8 @@ sudo -u timer sudo -n /usr/local/sbin/zeitnehmung-usb unmount
 | B9 | | |
 | B10 | | |
 | B11 | | |
-| B12 | | |
-| B13 | | |
-| B14 | | |
-| B15 | | |
-| B16 | | |
-| B17 | | |
-| B18 | | |
 
-## 8. Zurück zur Test-Unit (falls nötig)
+## 7. Zurück zur Test-Unit (falls nötig)
 
 ```sh
 sudo systemctl start zeitnehmung-dev@sroebl     # stops the kiosk service

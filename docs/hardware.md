@@ -108,7 +108,7 @@ Der Pi 2B hat **4 USB-Ports**. Belegung (Stand 2026-12-27):
 | 1 | Touch-Controller des Bildschirms (wird ignoriert, braucht aber den Port, falls er im Bildschirmkabel steckt **[prüfen]**) |
 | 2 | Maus |
 | 3 | Edimax WLAN |
-| 4 | **frei** – Tastatur (Wartung) oder USB-Stick (Zeiten-Export) |
+| 4 | **frei** – Tastatur (Wartung) |
 
 Der frühere Targus-Bluetooth-Stick wurde entfernt (E15).
 

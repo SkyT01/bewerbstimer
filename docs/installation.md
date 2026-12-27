@@ -114,10 +114,8 @@ sudo systemctl start zeitnehmung      # or reboot
    `config.toml.bak`).
 5. legt `/data/zeitnehmung` an (gehört `timer`). Ab Phase 4 ist `/data` eine
    eigene Partition.
-6. installiert den USB-Helfer `/usr/local/sbin/zeitnehmung-usb` und die
-   sudo-Regel `/etc/sudoers.d/zeitnehmung` (E23).
-7. legt die Touch-Regel an, falls sie fehlt (wie Abschnitt 4).
-8. installiert `zeitnehmung.service`, schaltet die Textkonsole auf tty1 ab
+6. legt die Touch-Regel an, falls sie fehlt (wie Abschnitt 4).
+7. installiert `zeitnehmung.service`, schaltet die Textkonsole auf tty1 ab
    (`getty@tty1`) und aktiviert den Dienst beim Booten. Lief der Dienst schon,
    wird er mit der neuen Version neu gestartet.
 

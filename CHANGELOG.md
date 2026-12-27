@@ -10,10 +10,8 @@ unterscheiden.
 - Phase 3: Kiosk-Dienst `deploy/zeitnehmung.service` (Benutzer `timer`,
   cage, Neustart nach Absturz), `deploy/install.sh` (App nach
   `/opt/zeitnehmung`, Konfiguration nach `/etc/zeitnehmung` ohne lokale
-  Änderungen zu überschreiben, Daten in `/data/zeitnehmung`, Touch-Regel),
-  USB-Export (lesbare Tabellen, Übersicht und Rohdaten in neuem Ordner
-  `zeitnehmung/export_NNN`; Ein-/Aushängen über `zeitnehmung-usb` per sudo),
-  Kommandozeile `--export-dir`. 86 Unit-Tests.
+  Änderungen zu überschreiben, Daten in `/data/zeitnehmung`, Touch-Regel).
+  71 Unit-Tests.
 - Timer-App Phase 2 (`app/`): Oberfläche 1024×600 (helles, kontrastreiches
   Design, Schrift Barlow unter OFL in `assets/fonts/`), Zeitenliste in zwei
   Spalten, Löschen mit Rückfrage; Kernlogik ohne Qt (Entprellung,
@@ -36,6 +34,10 @@ unterscheiden.
   `plughw:CARD=Headphones`; Touch `0eef:0005` per udev-Regel deaktiviert;
   Buzzer-Verkabelung bestätigt. Bluetooth-Stick entfernt.
 
+### Entfernt
+- Knopf USB-EXPORT (E22): wurde nie gebraucht; die Zeiten bleiben auf der
+  SD-Karte. Das Feld für den Startbefehl ist dafür breiter.
+
 ### Geändert
 - `audio_latency_ms` = 30 (Standard und Vorlage), gemessen am Pi 2B (O4).
 - Test-Unit `zeitnehmung-dev@.service` beendet beim Start den Kiosk-Dienst.
@@ -47,7 +49,7 @@ unterscheiden.
   Fehler-Läufe; E18 alle alten Startbefehle übernehmen; E19 kein Datum;
   E20 jeder App-Start = neue Übung (`uebung_000N.csv`), kein Button
   „Neue Übung“, Export einmal pro Saison; E21 letzter Lauf automatisch
-  markiert; E22 Exportformat; E23 Kiosk-Benutzer und USB-Helfer.
+  markiert; E22 kein USB-Export; E23 Kiosk-Benutzer.
 
 ## Altsystem (Referenz)
 

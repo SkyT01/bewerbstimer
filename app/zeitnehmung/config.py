@@ -46,11 +46,6 @@ class Storage:
 
 
 @dataclass
-class Export:
-    helper: str = "/usr/local/sbin/zeitnehmung-usb"   # run with sudo -n (deploy/sudoers)
-
-
-@dataclass
 class Paths:
     assets_dir: str = str(REPO_ASSETS)
 
@@ -78,7 +73,6 @@ class Config:
     gpio: Gpio = field(default_factory=Gpio)
     audio: Audio = field(default_factory=Audio)
     storage: Storage = field(default_factory=Storage)
-    export: Export = field(default_factory=Export)
     paths: Paths = field(default_factory=Paths)
     start_sounds: list = field(default_factory=_default_sounds)
 
@@ -92,7 +86,7 @@ class Config:
 
 
 _SECTIONS = {"timing": Timing, "rating": RatingCfg, "gpio": Gpio, "audio": Audio,
-             "storage": Storage, "export": Export, "paths": Paths}
+             "storage": Storage, "paths": Paths}
 
 
 def config_path() -> Path:

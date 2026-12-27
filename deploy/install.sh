@@ -7,7 +7,7 @@
 #
 # Safe to run again: every step checks what is already there. Does not need
 # network access (packages are only checked, see docs/installation.md).
-# Steps: packages, user, app in /opt, config in /etc, data dir, USB helper,
+# Steps: packages, user, app in /opt, config in /etc, data dir,
 # touch rule, systemd service. Docs: docs/installation.md, section 5.
 
 set -eu
@@ -110,15 +110,7 @@ install -d -m 0755 -o "$KIOSK_USER" -g "$KIOSK_USER" "$DATA"
 chown -R "$KIOSK_USER:$KIOSK_USER" "$DATA"
 say "data: $DATA ($(find "$DATA" -name 'uebung_*.csv' | wc -l) practices)"
 
-# --- 6. USB export helper ------------------------------------------------------
-install -m 0755 -o root -g root "$REPO/deploy/zeitnehmung-usb" /usr/local/sbin/zeitnehmung-usb
-# Files with a dot are ignored by sudo, so the check happens before the rename.
-install -m 0440 -o root -g root "$REPO/deploy/sudoers" /etc/sudoers.d/zeitnehmung.check
-visudo -cqf /etc/sudoers.d/zeitnehmung.check || { rm -f /etc/sudoers.d/zeitnehmung.check; die "sudoers rule invalid"; }
-mv /etc/sudoers.d/zeitnehmung.check /etc/sudoers.d/zeitnehmung
-say "USB helper and sudoers rule installed"
-
-# --- 7. touch panel ignored (O5, from phase1/touch_disable.sh) ----------------
+# --- 6. touch panel ignored (O5, from phase1/touch_disable.sh) ----------------
 if [ ! -f "$TOUCH_RULE" ]; then
     {
         echo "# Ignore the unreliable touch panel (mouse-only operation)."
@@ -131,7 +123,7 @@ else
     say "touch rule present"
 fi
 
-# --- 8. systemd ----------------------------------------------------------------
+# --- 7. systemd ----------------------------------------------------------------
 install -m 0644 "$REPO/deploy/$UNIT" "/etc/systemd/system/$UNIT"
 install -m 0644 "$REPO/deploy/zeitnehmung-dev@.service" /etc/systemd/system/zeitnehmung-dev@.service
 systemctl daemon-reload

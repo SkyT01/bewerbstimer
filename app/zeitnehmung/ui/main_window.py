@@ -3,7 +3,7 @@
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QPainter
 from PyQt5.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QPushButton,
-                             QSizePolicy, QSlider, QVBoxLayout, QWidget)
+                             QSlider, QVBoxLayout, QWidget)
 
 from . import theme
 from .theme import C
@@ -183,7 +183,6 @@ class MainWindow(QWidget):
     threshold_changed = pyqtSignal(int)
     next_sound_clicked = pyqtSignal()
     start_sound_toggled = pyqtSignal(bool)
-    export_clicked = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -327,7 +326,7 @@ class MainWindow(QWidget):
         lay.setSpacing(14)
 
         self.sound = SoundSelector()
-        self.sound.setFixedWidth(300)
+        self.sound.setFixedWidth(380)
         self.sound.clicked.connect(self.next_sound_clicked)
         lay.addWidget(self.sound)
 
@@ -366,12 +365,6 @@ class MainWindow(QWidget):
         self.slider.valueChanged.connect(self._on_slider)
         target.addWidget(self.slider)
         lay.addLayout(target, 1)
-
-        lay.addWidget(_rule(vertical=True))
-        self.btn_export = QPushButton("USB-EXPORT")
-        self.btn_export.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Expanding)
-        self.btn_export.clicked.connect(self.export_clicked)
-        lay.addWidget(self.btn_export)
         return bar
 
     # --- events -------------------------------------------------------------
@@ -453,7 +446,7 @@ class MainWindow(QWidget):
         self.sound.setEnabled(not running)
         self.btn_sound_on.setChecked(s.start_sound_on)
         self.btn_sound_off.setChecked(not s.start_sound_on)
-        for b in (self.btn_sound_on, self.btn_sound_off, self.btn_export):
+        for b in (self.btn_sound_on, self.btn_sound_off):
             b.setEnabled(not running)
 
         self.slider.blockSignals(True)

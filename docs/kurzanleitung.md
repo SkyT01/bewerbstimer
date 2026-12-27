@@ -36,7 +36,6 @@ Version 2.0. Für das Altsystem siehe [altsystem.md](altsystem.md).
 | Zeit löschen | Lauf anklicken → **LÖSCHEN** → nochmal **LÖSCHEN** |
 | Ältere Läufe sehen | Mausrad über der Liste |
 | Neues Training | Koffer einschalten – jedes Einschalten ist eine neue Übung |
-| Zeiten auf USB-Stick | Stick anstecken → **USB-EXPORT** → warten auf „… Stick abziehen“ → abziehen |
 
 Die Zeiten werden sofort gespeichert. Oben links steht „Übung N“. Nach einem
 Neustart beginnt eine neue Übung, die alten Zeiten bleiben gespeichert.
