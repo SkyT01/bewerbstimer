@@ -88,6 +88,6 @@ Beenden mit Strg+C im SSH-Fenster. Gleiche Prüfungen A2–A10, besonders A3/A4
 | Startzeit, Darstellung (A1, A2) | 2026-12-27: App erscheint, Darstellung wie Screenshots |
 | Maus / Touch (A3, A4) | 2026-12-27: OK |
 | Ablauf Lauf, Buzzer, Töne (A5–A10) | 2026-12-27: alles funktioniert, Buzzer (Hand-Kurzschluss) und Töne OK |
-| CPU-Last läuft / Ruhe, Temperatur | offen (`top` während laufender Zeit noch messen) |
+| CPU-Last läuft / Ruhe, Temperatur | 2026-12-27, Zeit läuft (vor Optimierung): gesamt 80 % Leerlauf; `python3` 52 % eines Kerns, `cage` 18 %, `systemd-journald` 5,6 % (durch cage-Debug `-D`, inzwischen entfernt). Temperatur bei 130-s-Lauf stabil 50–52,5 °C. Keine Zombie-Prozesse mehr. Danach: nur geänderte Ziffern neu zeichnen (Messung offen). |
 | cage oder eglfs? | **cage** (Zielaufbau) funktioniert; eglfs nicht getestet |
 | Auffälligkeiten | Erster Start der Test-Unit endete sofort ohne Ausgabe (keine PAM-Sitzung im Log), zweiter Start mit `deploy/run-dev.sh` lief. Ursache offen, in Phase 3 beim Kiosk-Dienst prüfen. Die `echo`-Zeilen von `run-dev.sh` fehlen im Journal. |
