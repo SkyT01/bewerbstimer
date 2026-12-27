@@ -96,7 +96,11 @@ Bei Übergabe an eine neue verantwortliche Person:
 
 ## Rechte
 
-Privates Repository der Bewerbsgruppe Rainbach. Die Angriffsbefehl-Aufnahmen
-und Wappen stammen von Dritten und dürfen nicht öffentlich weitergegeben werden.
-Soll das Repository später öffentlich werden: Assets entfernen und eine Lizenz
-(z. B. MIT) für den Code ergänzen.
+Öffentliches Repository der Bewerbsgruppe Rainbach
+(<https://github.com/SkyT01/bewerbstimer>), Entscheidung der Gruppe vom
+2026-12-27 (E24). Die Angriffsbefehl-Aufnahmen und Wappen in `assets/audio/`
+und `assets/img/` stammen von Dritten; die Rechte bleiben bei den jeweiligen
+Urhebern (Herkunft in [QUELLEN](assets/audio/QUELLEN.md)). Sie liegen hier nur
+für den Betrieb der Zeitnehmung. Wer Rechte an einer Datei hat und sie nicht
+veröffentlicht sehen möchte: bitte über GitHub melden, die Datei wird dann
+entfernt. Schrift Barlow: SIL Open Font License (`assets/fonts/OFL.txt`).

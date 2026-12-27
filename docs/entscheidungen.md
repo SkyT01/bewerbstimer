@@ -27,6 +27,7 @@
 | E21 | 2026-12-27 | **Der letzte Lauf ist nach jedem gültigen Lauf automatisch markiert**; solange Läufe vorhanden sind, ist immer genau einer markiert (kein Abwählen). Nach dem Löschen wird der neueste verbleibende Lauf markiert. E17 bleibt unverändert (Bestzeit ohne Fehler-Läufe, Mittelwert mit allen). | Fehler werden fast immer direkt nach dem Lauf eingetragen: ein Klick auf FEHLER genügt. Nachträglich wird praktisch nur eine Fehler-Markierung entfernt. |
 | E22 | 2026-12-27 | **Kein USB-Export** in der App (am 2026-12-27 kurz gebaut und wieder entfernt). Die Zeiten bleiben als CSV auf der SD-Karte; bei Bedarf holt die Technik sie per SSH (`scp`, siehe Wartung). | In 15 Jahren Übungsbetrieb wurden die Zeiten nie exportiert; der Knopf rechtfertigt keinen Platz in der Fußleiste |
 | E23 | 2026-12-27 | **Kiosk-Betrieb**: eigener Benutzer `timer` (normaler Benutzer ohne Login-Shell und Passwort), App in `/opt/zeitnehmung`, Daten in `/data/zeitnehmung`, Dienst `zeitnehmung.service` mit `Restart=always`. | App-Dateien für den Kiosk-Benutzer nur lesbar; Neustart nach Absturz ohne Eingriff |
+| E24 | 2026-12-27 | **Repository öffentlich** unter `github.com/SkyT01/bewerbstimer`, **mit** Startbefehlen und Wappen. Rechte bleiben bei den Urhebern; Entfernen auf Wunsch eines Rechteinhabers. Der Pi holt den Code mit `git clone` über HTTPS (kein Schlüssel nötig). | Entscheidung der Gruppe; einfache Übergabe und Installation ohne Zugangsdaten |
 
 ## Offene Punkte
 
