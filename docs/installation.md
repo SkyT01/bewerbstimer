@@ -147,7 +147,8 @@ entscheidet die Priorität (höher gewinnt, Standard 0):
 sudo nmcli connection modify wlan2 connection.autoconnect-priority 10
 ```
 
-Das erste WLAN heißt meist `preconfigured` (Name in `nmcli connection show`).
+Das erste WLAN legt der Imager über cloud-init/netplan an; es heißt
+`netplan-wlan0-<SSID>` (Name in `nmcli connection show`).
 
 **Energiesparen des WLAN-Sticks abschalten** (Edimax EW-7811Un, siehe
 [Hardware](hardware.md)). Sonst kann die Verbindung nach längerer Ruhe
