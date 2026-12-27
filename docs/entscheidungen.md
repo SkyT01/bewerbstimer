@@ -24,6 +24,7 @@
 | E18 | 2026-12-27 | **Alle** Startbefehle aus V1.13 werden zusätzlich zu den neuen übernommen | Wunsch der Gruppe; `Angriffsbefehl_ooe_19.wav` entfällt als Duplikat von LFLB |
 | E19 | 2026-12-27 | **Keine Uhrzeit/Datum** in den gespeicherten Zeiten; Dateien fortlaufend nummeriert | Nicht benötigt; Pi hat keine Echtzeituhr, ohne Netz wäre das Datum falsch |
 | E20 | 2026-12-27 | **Übungsnummer**: jeder App-Start beginnt eine neue Übung („Übung 1“, „Übung 2“, …, Datei `uebung_000N.csv`); Nummer erst beim ersten gültigen Lauf; **kein** Button „Neue Übung“; Export einmal pro Saison | Wunsch der Gruppe; Neustart mitten in der Übung = neue Übung ist in Ordnung |
+| E21 | 2026-12-27 | **Der letzte Lauf ist nach jedem gültigen Lauf automatisch markiert**; solange Läufe vorhanden sind, ist immer genau einer markiert (kein Abwählen). Nach dem Löschen wird der neueste verbleibende Lauf markiert. E17 bleibt unverändert (Bestzeit ohne Fehler-Läufe, Mittelwert mit allen). | Fehler werden fast immer direkt nach dem Lauf eingetragen: ein Klick auf FEHLER genügt. Nachträglich wird praktisch nur eine Fehler-Markierung entfernt. |
 
 ## Offene Punkte
 
