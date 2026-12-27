@@ -85,6 +85,8 @@ class App:
         c = self.session.controller
         if c.busy:
             self.window.update_clock(c.elapsed_ms(t), c.start_progress(t), c.phase)
+        else:
+            self.session.sound.reap()
 
     def refresh(self) -> None:
         self.window.render(self.session.screen_state(now()))

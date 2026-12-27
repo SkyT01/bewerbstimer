@@ -34,6 +34,9 @@ class SoundPort:
     def play_feedback(self, rating: Rating) -> None:
         pass
 
+    def reap(self) -> None:
+        pass
+
 
 class ProcessPlayer(SoundPort):
     """Plays WAVs with aplay (Linux/ALSA) or afplay (macOS) as a child process.
@@ -99,6 +102,13 @@ class ProcessPlayer(SoundPort):
         if path is not None:
             self._kill(self._feedback_proc)
             self._feedback_proc = self._spawn(path)
+
+    def reap(self) -> None:
+        """Collect finished playback processes so no zombies remain."""
+        for attr in ("_start_proc", "_feedback_proc"):
+            proc = getattr(self, attr)
+            if proc is not None and proc.poll() is not None:
+                setattr(self, attr, None)
 
     def close(self) -> None:
         self._kill(self._start_proc)
