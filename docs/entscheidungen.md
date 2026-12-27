@@ -1,0 +1,47 @@
+# Entscheidungen & offene Punkte
+
+## Entscheidungen
+
+| Nr. | Datum | Entscheidung | Begründung |
+|---|---|---|---|
+| E1 | 2026-12-26 | Raspberry Pi 2B bleibt, Pi 3B+ als Ersatz | Funktioniert; 3B+ ist mechanisch und elektrisch kompatibel |
+| E2 | 2026-12-26 | Raspberry Pi OS Lite 32-bit | Pi 2B ist ARMv7; ohne Desktop schneller und schlanker |
+| E3 | 2026-12-26 | Python 3 + PyQt5 aus apt | Wartbar ohne Kompilieren; PyQt5 auf dem Pi am längsten erprobt; pip hat keine ARMv7-Wheels |
+| E4 | 2026-12-26 | gpiozero (lgpio), BCM-Nummern | Standardbibliothek, Mock für Entwicklung am Mac |
+| E5 | 2026-12-26 | Kiosk mit cage, Fallback Qt eglfs | Nur die App sichtbar, kein Desktop |
+| E6 | 2026-12-26 | Buzzer/Stop während des Startbefehls **bricht den Lauf ab** | Eindeutiges Verhalten; Altsystem war undefiniert |
+| E7 | 2026-12-26 | Standardwerte wie V1.13: Band ±3 s, Mindestzeit 10 s, Zielzeit 40 s (15–60 s) | Bewährt; in `config.toml` änderbar |
+| E8 | 2026-12-26 | Touch auf Systemebene deaktiviert, nur Maus | Touch löste Geisterklicks aus |
+| E9 | 2026-12-26 | Wegfall: Gruppen, GEMEINDE-Modus, GoPro, Node-Version | Nicht mehr genutzt |
+| E10 | 2026-12-26 | Zeiten als CSV-Ereignisprotokoll mit fsync, Read-only-Root | Kein Datenverlust, Ausschalten jederzeit sicher |
+| E11 | 2026-12-26 | Keine Übertaktung im neuen System | Stabilität vor Leistung |
+| E12 | 2026-12-26 | Privates GitHub-Repository, Doku deutsch, Code englisch | Assets von Dritten; Übergabe an die Gruppe |
+| E13 | 2026-12-26 | Standard-Startbefehle: `4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB` und `…_Start_Aktiv_Staffel_synchron` (in `assets/audio/`) | Neueste Fassungen; LFLB ist tonidentisch mit V1.13-Befehl #1 |
+| E14 | 2026-12-27 | Zeit startet, **sobald der Befehl vollständig gesagt ist**. Umsetzung: Startbefehl-Dateien werden nach dem letzten Wort abgeschnitten (`tools/trim_start_sound.py`), die App startet die Zeit am Dateiende. | Wie im Altsystem (Dateien von Hand zugeschnitten); ein einziger, einfacher Mechanismus |
+| E15 | 2026-12-27 | Targus-Bluetooth-Stick **entfernt**, Bluetooth wird nicht genutzt | Keine Funktion; Bluetooth-Ton wäre für die Zeitnahme zu ungenau; gibt einen USB-Port für Tastatur/Export-Stick frei |
+| E16 | 2026-12-27 | Funktion **„Startton AUS“** bleibt: Zeit startet sofort beim Drücken, ohne Startbefehl | Wird von der Gruppe benötigt (wie V1.13) |
+| E17 | 2026-12-27 | **Mittelwert über alle Läufe, inklusive Fehler-Läufe** (wie V1.13). Bestzeit weiterhin nur ohne Fehler-Läufe. | Die Fehleranzahl wird nicht notiert, die Laufzeit eines Fehler-Laufs soll daher in den Mittelwert eingehen. (Korrigiert am selben Tag; zuerst „ohne“ entschieden.) |
+| E18 | 2026-12-27 | **Alle** Startbefehle aus V1.13 werden zusätzlich zu den neuen übernommen | Wunsch der Gruppe; `Angriffsbefehl_ooe_19.wav` entfällt als Duplikat von LFLB |
+| E19 | 2026-12-27 | **Keine Uhrzeit/Datum** in den gespeicherten Zeiten; Dateien fortlaufend nummeriert | Nicht benötigt; Pi hat keine Echtzeituhr, ohne Netz wäre das Datum falsch |
+| E20 | 2026-12-27 | **Übungsnummer**: jeder App-Start beginnt eine neue Übung („Übung 1“, „Übung 2“, …, Datei `uebung_000N.csv`); Nummer erst beim ersten gültigen Lauf; **kein** Button „Neue Übung“; Export einmal pro Saison | Wunsch der Gruppe; Neustart mitten in der Übung = neue Übung ist in Ordnung |
+
+## Offene Punkte
+
+| Nr. | Frage | Wer | Wann |
+|---|---|---|---|
+| O1 | ~~„Startton AUS“ übernehmen?~~ Erledigt: ja, siehe E16. | – | – |
+| O2 | ~~Mittelwert mit oder ohne Fehler-Läufe?~~ Erledigt: **mit**, siehe E17. | – | – |
+| O3 | Prellverhalten der echten Pilztaster messen (`buzzer_test.py`); Test vom 2026-12-27 nur mit Hand-Kurzschluss am Kofferport. Vorgeschlagene Entprellung siehe [Architektur](architektur.md#2-zustandsautomat). | Technik | sobald Taster verfügbar |
+| O4 | Ausgabelatenz für die Startzeit-Berechnung. Phase-1-Messung mit `aplay` (2026-12-27): Mehrzeit LFLB 118–124 ms (11,025 kHz), Staffel 50–56 ms (44,1 kHz), Schwankung ≤ 6 ms. Enthält Prozessstart und Puffer-Leeren, daher nur Obergrenze. Endwert mit der App messen (Phase 3/5); Startbefehle auf 44,1 kHz vereinheitlichen. | Technik | Phase 3 |
+| O5 | ~~Touch-Controller~~ Erledigt: `0eef:0005` „BYZHYYZHY By ZH851“, udev-Regel installiert, `LIBINPUT_IGNORE_DEVICE=1` gesetzt (2026-12-27). Funktionstest mit grafischer Oberfläche in Phase 3. | – | – |
+| O6 | ~~Panel meldet 1024x600 selbst?~~ Erledigt: nein (kein Hotplug/EDID), gelöst mit `video=HDMI-A-1:1024x600M@60D`, Bild am Panel geprüft (2026-12-27) | – | – |
+| O7 | Wie wurde V1.13 im Betrieb gestartet? Autostart startet die Node-Version, nicht Java. | Gruppe | Phase 1 |
+| O8 | Masse-Pin des Buzzers, Steckertyp am Koffer, Lautsprecher-Typ, Netzteil | Technik | Phase 1 |
+| O9 | ~~Welche alten Startbefehle?~~ Erledigt: alle, siehe E18. | – | – |
+| O10 | GitHub-Konto/Organisation der Gruppe und Admins | Gruppe | vor Übergabe |
+| O11 | Ablageort für SD-Images (Cloud-Ordner der Gruppe?) | Gruppe | vor Übergabe |
+| O12 | ~~Uhrzeit benötigt?~~ Erledigt: nein, siehe E19. | – | – |
+| O13 | ~~Schnittpunkte der neuen Startbefehle anhören~~ Erledigt: enden genau mit dem letzten Wort (am Koffer geprüft, 2026-12-27). | – | – |
+| O14 | Gibt es den Staffel-Startbefehl als Original-WAV? (derzeit aus MP3 umgewandelt) | Gruppe | vor Phase 2 |
+| O15 | ~~Targus-Bluetooth-Stick: wofür?~~ Erledigt, siehe E15. | – | – |
+| O16 | ~~Was passiert nach einem Neustart?~~ Erledigt: neue Übung, siehe E20. | – | – |

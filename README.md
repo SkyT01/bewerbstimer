@@ -1,0 +1,95 @@
+# Zeitnehmungskoffer – Bewerbsgruppe Rainbach
+
+Zeitnehmung für das Training der Feuerwehr-Bewerbsgruppe Rainbach: Ein
+Raspberry Pi im Koffer spielt den Angriffsbefehl ab, startet danach die Zeit
+und stoppt sie per Buzzer. Die Zeiten werden auf einem 7"-Bildschirm angezeigt,
+bewertet (gut/schlecht, Bestzeit, Mittelwert) und mit Tönen kommentiert.
+
+Dieses Repository enthält den **Neuaufbau** des Systems (Python/PyQt5 auf
+aktuellem Raspberry Pi OS) und die Dokumentation des Altsystems (Java V1.13 auf
+Raspbian Jessie, 2015–2020).
+
+## Projektstatus
+
+| Phase | Inhalt | Status |
+|---|---|---|
+| 0 | Altsystem sichern (SD-Karten-Image) | erledigt (2026-12-26) |
+| 1 | Hardwaretest am Koffer (Skripte in `phase1/`) | erledigt (2026-12-27): Display, Ton, Touch, Buzzer-Verkabelung, Neustart OK; offen: Pilztaster messen, sobald verfügbar |
+| 2 | Neue Timer-App (am Mac entwickelt) | geplant |
+| 3 | Kiosk-Betrieb am Pi (systemd + cage) | geplant |
+| 4 | Härtung (Read-only-Root, Datenpartition) | geplant |
+| 5 | Praxistest beim Training | geplant |
+
+Abschnitte, die sich auf noch nicht gebaute Teile beziehen, sind in der
+Dokumentation mit **[geplant]** markiert.
+
+### Stand und nächste Schritte (2026-12-27)
+
+- Der Pi im Koffer ist eingerichtet wie in [Installation](docs/installation.md)
+  Abschnitte 1–4 beschrieben (Raspbian 13 trixie, Display-Eintrag in
+  `cmdline.txt`, Touch-Regel). Phase-1-Skripte liegen dort in `~/zeitnehmung`.
+- Alle Entscheidungen bis E20 stehen in
+  [Entscheidungen](docs/entscheidungen.md); offen sind O3, O4, O7, O8, O10,
+  O11, O14.
+- **Phase 2 startet erst nach Freigabe der Gruppe.** Erste Aufgaben dann:
+  1. Alte Startbefehle zuschneiden (BBL 2018, lakup 2017; Staffellauf 2012
+     prüfen) mit `tools/trim_start_sound.py`, siehe
+     [QUELLEN](assets/audio/QUELLEN.md); alle auf 44,1 kHz vereinheitlichen (O4).
+  2. Kernlogik (Zustandsautomat, Bewertung, Ereignisprotokoll,
+     Übungsnummer) mit Tests am Mac, siehe [Architektur](docs/architektur.md)
+     und [Entwicklung](docs/entwicklung.md) (Abschnitt 3 Tests, 7 Assets).
+- Sobald die Pilztaster verfügbar sind: `phase1/buzzer_test.py` damit
+  wiederholen (O3).
+
+## Dokumentation
+
+| Dokument | Für wen | Inhalt |
+|---|---|---|
+| [Kurzanleitung](docs/kurzanleitung.md) | alle | 1 Seite zum Ausdrucken, liegt im Koffer |
+| [Bedienungsanleitung](docs/bedienung.md) | Gruppe | Einschalten, Lauf starten, Zeitenliste, Ausschalten |
+| [Hardware & Verkabelung](docs/hardware.md) | Technik | Kofferinhalt, Pinbelegung, Buzzer, Ersatzteile |
+| [Installation](docs/installation.md) | Technik | SD-Karte von Grund auf neu aufsetzen |
+| [Wartung & Fehlerbehebung](docs/wartung.md) | Technik | Updates, Zeiten sichern, Backup, Probleme lösen |
+| [Architektur](docs/architektur.md) | Entwicklung | Aufbau der neuen App, Zeitmessung, Konfiguration |
+| [Entwicklung](docs/entwicklung.md) | Entwicklung | Arbeiten am Mac, Tests, Git/GitHub, Releases |
+| [Entscheidungen & offene Punkte](docs/entscheidungen.md) | alle | Was wurde entschieden, was ist noch zu klären |
+| [Altsystem V1.13](docs/altsystem.md) | Technik | Dokumentation des alten Java-Systems |
+| [Hardwaretest Phase 1](phase1/README.md) | Technik | Ablauf und Skripte für den ersten Test am Koffer |
+| [Projektplan](PLAN.md) | Entwicklung | Ursprünglicher Plan (englisch) |
+| [Änderungsprotokoll](CHANGELOG.md) | alle | Versionen und Änderungen |
+
+## Repository-Struktur
+
+```
+README.md            Diese Übersicht
+CHANGELOG.md         Änderungsprotokoll
+PLAN.md              Projektplan (englisch)
+docs/                Dokumentation (deutsch)
+phase1/              Hardwaretest-Skripte (Display, Audio, Buzzer, Touch)
+app/                 [geplant] Timer-App (Python, PyQt5)
+assets/audio/        Aktuelle Startbefehle (zugeschnitten), Herkunft in QUELLEN.md
+assets/audio/original/  Unveränderte Originale der Startbefehle
+assets/img/          [geplant] Wappen (PNG); weitere Töne aus V1.13 folgen
+tools/               Hilfswerkzeuge (Startbefehle zuschneiden)
+deploy/              [geplant] systemd-Unit, udev-Regel, Installationsskript
+tests/               [geplant] Unit-Tests für die Zeitlogik
+```
+
+## Übergabe mit dem Koffer
+
+Bei Übergabe an eine neue verantwortliche Person:
+
+1. Kurzanleitung ausgedruckt (laminiert) im Koffer.
+2. Zugang zum GitHub-Repository (privat) eingerichtet.
+3. Ersatz-SD-Karte mit aktuellem Image im Koffer, beschriftet mit Datum und
+   Version (siehe [Wartung](docs/wartung.md#sd-karte-sichern-und-wiederherstellen)).
+4. Alte SD-Karte (Altsystem V1.13) beschriftet aufbewahrt, nicht überschreiben.
+5. Zugangsdaten (Benutzer, Passwort, ggf. WLAN) **nicht im Repository**,
+   sondern separat übergeben.
+
+## Rechte
+
+Privates Repository der Bewerbsgruppe Rainbach. Die Angriffsbefehl-Aufnahmen
+und Wappen stammen von Dritten und dürfen nicht öffentlich weitergegeben werden.
+Soll das Repository später öffentlich werden: Assets entfernen und eine Lizenz
+(z. B. MIT) für den Code ergänzen.

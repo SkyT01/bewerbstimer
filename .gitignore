@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local scratch, recorded times and test output
+tmp/
+data/
+buzzer_edges*.csv
+
+# macOS
+.DS_Store
+
+# Never commit SD-card images or extracted backups (several GB)
+*.img
+*.img.gz
+*.img.xz
+
+# Secrets and local overrides
+.env
+*.local.toml
