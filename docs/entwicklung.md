@@ -82,27 +82,30 @@ Kiosk-Dienst; danach `sudo systemctl start zeitnehmung`.
 Im Betrieb nur über Git (`git pull` + `deploy/install.sh`), damit der Stand
 auf dem Pi immer einem Commit entspricht.
 
-## 5. GitHub-Repository anlegen
+## 5. GitHub-Repository
 
-Noch nicht erledigt. Vorgehen:
+Öffentlich unter <https://github.com/SkyT01/bewerbstimer> (E24). Lizenz:
+MIT für Code und Doku, nicht für die Assets (siehe [LICENSE](../LICENSE)).
 
-1. Auf GitHub ein **privates** Repository anlegen, z. B.
-   `zeitnehmung-rainbach`, unter einem Konto oder einer Organisation der
-   Gruppe (nicht nur einem Privatkonto, damit die Übergabe möglich bleibt).
-2. Lokal:
-   ```sh
-   cd zeitnehmung_neu
-   git init -b main
-   git add .
-   git status                 # check: no .venv, no images, no secrets
-   git commit -m "Initial project documentation and Phase 1 scripts"
-   git remote add origin git@github.com:<org>/zeitnehmung-rainbach.git
-   git push -u origin main
-   ```
-3. Mindestens zwei Personen der Gruppe als Admin eintragen.
-4. Assets (WAV ca. 50 MB vor, ca. 30 MB nach Entfernen der Duplikate; PNG
-   ca. 3 MB) werden normal eingecheckt; Git LFS ist bei der
-   Größe nicht nötig. SD-Images **nie** einchecken (`.gitignore`).
+Erstmaliges Hochladen vom Mac (Repository auf GitHub leer angelegt, ohne
+README/Lizenz):
+
+```sh
+git remote add origin https://github.com/SkyT01/bewerbstimer.git
+git push -u origin main
+```
+
+Danach `git push` nach jedem Commit, der auf den Koffer soll. Der Pi holt den
+Code ohne Zugangsdaten: `git clone https://github.com/SkyT01/bewerbstimer.git`.
+
+Hinweise:
+
+- Commits laufen mit `stefanroebl@gmail.com` (lokal gesetzt mit
+  `git config user.email`). Wer mitarbeitet, prüft vor dem ersten Commit seine
+  eigene Adresse; sie ist öffentlich sichtbar.
+- Für die Übergabe weitere Admins im Repository eintragen (O10).
+- Assets (WAV ca. 30 MB, PNG ca. 3 MB) werden normal eingecheckt; Git LFS ist
+  nicht nötig. SD-Images, Zugangsdaten und WLAN-Passwörter **nie** einchecken.
 
 ## 6. Branches und Releases
 

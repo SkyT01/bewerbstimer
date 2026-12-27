@@ -15,7 +15,7 @@
 | E9 | 2026-12-26 | Wegfall: Gruppen, GEMEINDE-Modus, GoPro, Node-Version | Nicht mehr genutzt |
 | E10 | 2026-12-26 | Zeiten als CSV-Ereignisprotokoll mit fsync, Read-only-Root | Kein Datenverlust, Ausschalten jederzeit sicher |
 | E11 | 2026-12-26 | Keine Übertaktung im neuen System | Stabilität vor Leistung |
-| E12 | 2026-12-26 | Privates GitHub-Repository, Doku deutsch, Code englisch | Assets von Dritten; Übergabe an die Gruppe |
+| E12 | 2026-12-26 | ~~Privates~~ GitHub-Repository (öffentlich seit E24), Doku deutsch, Code englisch | Assets von Dritten; Übergabe an die Gruppe |
 | E13 | 2026-12-26 | Standard-Startbefehle: `4.3.038_AID_FLA_Bronze_Silber_Angriffsbefehl_LFLB` und `…_Start_Aktiv_Staffel_synchron` (in `assets/audio/`) | Neueste Fassungen; LFLB ist tonidentisch mit V1.13-Befehl #1 |
 | E14 | 2026-12-27 | Zeit startet, **sobald der Befehl vollständig gesagt ist**. Umsetzung: Startbefehl-Dateien werden nach dem letzten Wort abgeschnitten (`tools/trim_start_sound.py`), die App startet die Zeit am Dateiende. | Wie im Altsystem (Dateien von Hand zugeschnitten); ein einziger, einfacher Mechanismus |
 | E15 | 2026-12-27 | Targus-Bluetooth-Stick **entfernt**, Bluetooth wird nicht genutzt | Keine Funktion; Bluetooth-Ton wäre für die Zeitnahme zu ungenau; gibt einen USB-Port für die Tastatur frei |
@@ -42,7 +42,7 @@
 | O7 | Wie wurde V1.13 im Betrieb gestartet? Autostart startet die Node-Version, nicht Java. | Gruppe | Phase 1 |
 | O8 | Masse-Pin des Buzzers, Steckertyp am Koffer, Lautsprecher-Typ, Netzteil | Technik | Phase 1 |
 | O9 | ~~Welche alten Startbefehle?~~ Erledigt: alle, siehe E18. | – | – |
-| O10 | GitHub-Konto/Organisation der Gruppe und Admins | Gruppe | vor Übergabe |
+| O10 | ~~GitHub-Konto~~ Repository `SkyT01/bewerbstimer` (E24). Offen: weitere Admins der Gruppe | Gruppe | vor Übergabe |
 | O11 | Ablageort für SD-Images (Cloud-Ordner der Gruppe?) | Gruppe | vor Übergabe |
 | O12 | ~~Uhrzeit benötigt?~~ Erledigt: nein, siehe E19. | – | – |
 | O13 | ~~Schnittpunkte der neuen Startbefehle anhören~~ Erledigt: enden genau mit dem letzten Wort (am Koffer geprüft, 2026-12-27). | – | – |

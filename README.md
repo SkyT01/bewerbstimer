@@ -87,7 +87,7 @@ tests/               Unit-Tests (pytest), Testdaten in tests/data/
 Bei Übergabe an eine neue verantwortliche Person:
 
 1. Kurzanleitung ausgedruckt (laminiert) im Koffer.
-2. Zugang zum GitHub-Repository (privat) eingerichtet.
+2. Admin-Zugang zum GitHub-Repository (öffentlich, E24) übertragen oder ergänzt.
 3. Ersatz-SD-Karte mit aktuellem Image im Koffer, beschriftet mit Datum und
    Version (siehe [Wartung](docs/wartung.md#sd-karte-sichern-und-wiederherstellen)).
 4. Alte SD-Karte (Altsystem V1.13) beschriftet aufbewahrt, nicht überschreiben.
@@ -104,3 +104,6 @@ Urhebern (Herkunft in [QUELLEN](assets/audio/QUELLEN.md)). Sie liegen hier nur
 für den Betrieb der Zeitnehmung. Wer Rechte an einer Datei hat und sie nicht
 veröffentlicht sehen möchte: bitte über GitHub melden, die Datei wird dann
 entfernt. Schrift Barlow: SIL Open Font License (`assets/fonts/OFL.txt`).
+
+Code und Dokumentation: MIT-Lizenz, siehe [LICENSE](LICENSE). Die Lizenz gilt
+nicht für `assets/audio/`, `assets/img/` und `assets/fonts/`.
