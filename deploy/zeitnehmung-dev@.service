@@ -21,5 +21,5 @@ StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
 WorkingDirectory=/home/%i/zeitnehmung
-ExecStart=/usr/bin/cage -s -- /usr/bin/python3 /home/%i/zeitnehmung/app/main.py --kiosk --config /home/%i/zeitnehmung/deploy/config.toml --data-dir /home/%i/zeitnehmung/data
+ExecStart=/bin/sh /home/%i/zeitnehmung/deploy/run-dev.sh
 Restart=no

@@ -84,10 +84,10 @@ Beenden mit Strg+C im SSH-Fenster. Gleiche Prüfungen A2–A10, besonders A3/A4
 
 | Punkt | Ergebnis |
 |---|---|
-| `pi_env_check.py` / Tests | |
-| Startzeit, Darstellung (A1, A2) | |
-| Maus / Touch (A3, A4) | |
-| Ablauf Lauf, Buzzer, Töne (A5–A10) | |
-| CPU-Last läuft / Ruhe, Temperatur | |
-| cage oder eglfs? | |
-| Auffälligkeiten | |
+| `pi_env_check.py` / Tests | 2026-12-27: alles OK (Python 3.13.5, PyQt 5.15.11, Qt 5.15.15, Kernel 6.18.65 armv7l, Schrift Barlow geladen); 64 Tests grün in 2,7 s |
+| Startzeit, Darstellung (A1, A2) | 2026-12-27: App erscheint, Darstellung wie Screenshots |
+| Maus / Touch (A3, A4) | 2026-12-27: OK |
+| Ablauf Lauf, Buzzer, Töne (A5–A10) | 2026-12-27: alles funktioniert, Buzzer (Hand-Kurzschluss) und Töne OK |
+| CPU-Last läuft / Ruhe, Temperatur | offen (`top` während laufender Zeit noch messen) |
+| cage oder eglfs? | **cage** (Zielaufbau) funktioniert; eglfs nicht getestet |
+| Auffälligkeiten | Erster Start der Test-Unit endete sofort ohne Ausgabe (keine PAM-Sitzung im Log), zweiter Start mit `deploy/run-dev.sh` lief. Ursache offen, in Phase 3 beim Kiosk-Dienst prüfen. Die `echo`-Zeilen von `run-dev.sh` fehlen im Journal. |

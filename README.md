@@ -38,7 +38,9 @@ Dokumentation mit **[geplant]** markiert.
   1. Alte Startbefehle zuschneiden (BBL 2018, lakup 2017; Staffellauf 2012
      prüfen) mit `tools/trim_start_sound.py`, siehe
      [QUELLEN](assets/audio/QUELLEN.md); alle auf 44,1 kHz vereinheitlichen (O4).
-  2. Erster Test der App am Koffer (Buzzer, Ton, Leistung des Pi 2B).
+  2. ~~Erster Test der App am Koffer~~ Erledigt 2026-12-27: App läuft unter
+     cage auf dem Pi 2B, Buzzer und Töne OK (siehe
+     [Test am Koffer](docs/test-koffer-phase2.md)); CPU-Last noch messen.
   3. USB-Export (Phase 3), Architektur- und Bedienungsanleitung nachziehen.
 - Sobald die Pilztaster verfügbar sind: `phase1/buzzer_test.py` damit
   wiederholen (O3).
