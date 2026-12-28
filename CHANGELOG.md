@@ -12,6 +12,8 @@ unterscheiden.
 - Pi klont per HTTPS ohne Deploy-Key (Installation, Entwicklung); Umstellung
   bestehender Karten beschrieben.
 - Kontakt in Kurzanleitung und Übergabe-Faltblatt: E-Mail statt Telefonnummer.
+- README: Bildschirmfoto der App (`docs/img/app_screenshot.png`) vor den
+  Kofferfotos.
 
 ## [2.0.0] – 2026-12-27
 

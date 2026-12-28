@@ -9,6 +9,14 @@ Dieses Repository enthält den **Neuaufbau** des Systems (Python/PyQt5 auf
 aktuellem Raspberry Pi OS) und die Dokumentation des Altsystems (Java V1.13 auf
 Raspbian Jessie, 2015–2020).
 
+![Bildschirm der Zeitnehmung nach einem Lauf](docs/img/app_screenshot.png)
+
+*Die Oberfläche (1024×600) nach einem Lauf: links die große Laufzeit mit
+Bewertung gegen die Zielzeit und der START/STOP-Knopf, rechts Bestzeit,
+Mittelwert und die Zeitenliste (grün = unter Zielzeit, rot = darüber, blaues F
+= Fehler), unten Startbefehl, Startton EIN/AUS und Zielzeit. Beispieldaten,
+erzeugt mit `tools/ui_mockup.py`.*
+
 | | |
 |---|---|
 | ![Koffer offen im Betrieb](docs/img/koffer_offen.jpg) | ![Kofferinneres](docs/img/koffer_innen.jpg) |
@@ -83,7 +91,7 @@ README.md            Diese Übersicht
 CHANGELOG.md         Änderungsprotokoll
 PLAN.md              Projektplan (englisch)
 docs/                Dokumentation (deutsch)
-docs/img/            Fotos vom Koffer, Schema, Verdrahtungsplan
+docs/img/            Bildschirmfoto der App, Fotos vom Koffer, Schema, Verdrahtungsplan
 docs/uebergabe/      Übergabe-Faltblatt (HTML zum Drucken)
 phase1/              Hardwaretest-Skripte (Display, Audio, Buzzer, Touch)
 legacy/              Archiv des Altsystems: alle Java-Versionen, Paketliste, Konfiguration
