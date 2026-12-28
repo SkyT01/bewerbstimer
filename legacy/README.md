@@ -52,6 +52,6 @@ ohne Weiteres; der Ordner dient als Nachschlagewerk und Archiv.
 
 ## Rechte
 
-Töne, Wappen und das Video stammen von Dritten (siehe
-[QUELLEN](../assets/audio/QUELLEN.md)); die MIT-Lizenz des Repositorys gilt
-für diesen Ordner nicht. Nicht öffentlich weitergeben.
+Töne, Wappen und das Video stammen aus öffentlich zugänglichen Quellen (siehe
+[QUELLEN](../assets/audio/QUELLEN.md)); die Rechte bleiben bei den Urhebern.
+Die MIT-Lizenz des Repositorys gilt für diesen Ordner nicht.

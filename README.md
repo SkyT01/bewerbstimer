@@ -107,19 +107,21 @@ tests/               Unit-Tests (pytest), Testdaten in tests/data/
   Java-Systems mit allen Versionen, Paketliste und Konfiguration
   ([legacy/](legacy/README.md)). Damit lässt sich eine SD-Karte
   jederzeit neu aufsetzen ([Installation](docs/installation.md)).
-- Zugang zum Repository (privat, E24): beim Kontakt anfragen; weitere Admins
-  der Gruppe ergänzen (O10).
+- Das Repository ist öffentlich (E24), Lesen und Klonen ohne Konto.
+  Schreibrechte beim Kontakt anfragen; weitere Admins der Gruppe ergänzen
+  (O10).
 - Zugangsdaten (Pi-Login, WLAN) stehen **nicht im Repository**, sondern sind
   beim Kontakt erhältlich.
 
 ## Rechte
 
-Privates Repository der Bewerbsgruppe Rainbach
-(<https://github.com/SkyT01/bewerbstimer>, E24). Die Angriffsbefehl-Aufnahmen
-und Wappen in `assets/audio/` und `assets/img/` stammen von Dritten; die Rechte
-bleiben bei den jeweiligen Urhebern (Herkunft in
-[QUELLEN](assets/audio/QUELLEN.md)). Sie dürfen nicht öffentlich weitergegeben
-werden. Schrift Barlow: SIL Open Font License (`assets/fonts/OFL.txt`).
+Öffentliches Repository der Bewerbsgruppe Rainbach
+(<https://github.com/SkyT01/bewerbstimer>, E24). Die Angriffsbefehl-Aufnahmen,
+Töne und Wappen in `assets/audio/` und `assets/img/` stammen aus öffentlich
+zugänglichen Quellen; die Rechte bleiben bei den jeweiligen Urhebern (Herkunft
+in [QUELLEN](assets/audio/QUELLEN.md)). Sie sind für die private Nutzung durch
+die Bewerbsgruppe enthalten. Schrift Barlow: SIL Open Font License
+(`assets/fonts/OFL.txt`).
 
 Code und Dokumentation: MIT-Lizenz, siehe [LICENSE](LICENSE). Die Lizenz gilt
 nicht für `assets/audio/`, `assets/img/` und `assets/fonts/`.

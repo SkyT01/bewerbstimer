@@ -6,6 +6,13 @@ unterscheiden.
 
 ## [Unveröffentlicht]
 
+### Dokumentation
+- Repository ist öffentlich (E24): Hinweise auf „privat“ entfernt, Rechte der
+  Assets neu formuliert (öffentlich zugängliche Quellen, private Nutzung).
+- Pi klont per HTTPS ohne Deploy-Key (Installation, Entwicklung); Umstellung
+  bestehender Karten beschrieben.
+- Kontakt in Kurzanleitung und Übergabe-Faltblatt: E-Mail statt Telefonnummer.
+
 ## [2.0.0] – 2026-12-27
 
 Neuaufbau der Zeitnehmung: neue App, neues Betriebssystem, kioskartiger

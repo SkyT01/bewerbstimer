@@ -84,49 +84,36 @@ auf dem Pi immer einem Commit entspricht.
 
 ## 5. GitHub-Repository
 
-Privat unter <https://github.com/SkyT01/bewerbstimer> (E24). Lizenz: MIT für
+Öffentlich unter <https://github.com/SkyT01/bewerbstimer> (E24). Lizenz: MIT für
 Code und Doku, nicht für die Assets (siehe [LICENSE](../LICENSE)).
 
 Vom Mac: `git push` nach jedem Commit, der auf den Koffer soll. Anmeldung über
 die GitHub-CLI (`gh auth login`, HTTPS, „Authenticate Git“ = ja); ein
 Passwort nimmt GitHub für Git nicht an.
 
-### Zugang für den Pi (Deploy-Key, nur Lesen)
+### Zugang für den Pi (HTTPS, nur Lesen)
 
-Einmal pro SD-Karte, am Pi als Benutzer `bwg`:
-
-```sh
-ssh-keygen -t ed25519 -N "" -C "bwgtime deploy key" -f ~/.ssh/bewerbstimer
-cat ~/.ssh/bewerbstimer.pub
-```
-
-Den ausgegebenen Schlüssel (eine Zeile, beginnt mit `ssh-ed25519`) auf GitHub
-eintragen: Repository → Settings → Deploy keys → Add deploy key, Titel
-`bwgtime`, **„Allow write access“ nicht anhaken**.
-
-Dann am Pi `~/.ssh/config` anlegen:
-
-```
-Host github-bewerbstimer
-    HostName github.com
-    User git
-    IdentityFile ~/.ssh/bewerbstimer
-    IdentitiesOnly yes
-```
-
-und klonen:
+Das Repository ist öffentlich, der Pi braucht keinen Schlüssel. Am Pi als
+Benutzer `bwg`:
 
 ```sh
-git clone git@github-bewerbstimer:SkyT01/bewerbstimer.git ~/zeitnehmung
+git clone https://github.com/SkyT01/bewerbstimer.git ~/zeitnehmung
 ```
 
-Beim ersten Mal fragt SSH nach dem Fingerabdruck von github.com; mit den
-offiziellen Werten vergleichen (GitHub-Doku „GitHub's SSH key fingerprints“),
-dann `yes`. Updates danach: `cd ~/zeitnehmung`, `git pull`,
-`sudo ./deploy/install.sh`.
+Updates danach: `cd ~/zeitnehmung`, `git pull`, `sudo ./deploy/install.sh`.
+Pushen kann der Pi nicht (keine Zugangsdaten), das ist gewollt.
 
-Neue SD-Karte oder Schlüssel verloren: alten Deploy-Key auf GitHub löschen,
-neuen erzeugen.
+Karten, die noch per Deploy-Key (SSH, Remote `git@github-bewerbstimer:…`)
+geklont wurden, funktionieren weiter. Umstellen auf HTTPS (optional):
+
+```sh
+cd ~/zeitnehmung
+git remote set-url origin https://github.com/SkyT01/bewerbstimer.git
+```
+
+Danach den Deploy-Key auf GitHub löschen (Repository → Settings → Deploy
+keys) und am Pi `~/.ssh/bewerbstimer*` sowie den Eintrag
+`github-bewerbstimer` in `~/.ssh/config` entfernen.
 
 ### Hinweise
 

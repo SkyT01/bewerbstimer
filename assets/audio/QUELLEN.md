@@ -1,7 +1,8 @@
 # Startbefehle und Töne: Herkunft
 
-Alle Dateien: 16-bit PCM WAV. Rechte bei den jeweiligen Urhebern, nur für das
-private Repository der Bewerbsgruppe (E24, siehe [README](../../README.md#rechte)).
+Alle Dateien: 16-bit PCM WAV, aus öffentlich zugänglichen Quellen. Rechte bei
+den jeweiligen Urhebern, enthalten für die private Nutzung durch die
+Bewerbsgruppe (E24, siehe [README](../../README.md#rechte)).
 
 ## Regel: Datei endet, wenn der Befehl vollständig gesagt ist
 

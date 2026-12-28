@@ -12,7 +12,7 @@ Schnellere Alternative: fertiges Image vom Backup aufspielen, siehe
 | Hostname | `bwgtime` (erreichbar als `bwgtime.local`) |
 | Admin-Benutzer | `bwg` (SSH, Wartung; Passwort separat verwahren, **nicht** im Repository) |
 | Kiosk-Benutzer | `timer` (legt `install.sh` an, kein Login) |
-| Repository | `github.com/SkyT01/bewerbstimer` (privat, Zugang per Deploy-Key) |
+| Repository | `github.com/SkyT01/bewerbstimer` (öffentlich, Klonen per HTTPS ohne Schlüssel) |
 | App-Ordner am Pi | `~/zeitnehmung` (Klon), installiert nach `/opt/zeitnehmung` |
 
 Befehle mit „Mac“ laufen am Mac, alle anderen am Pi (per SSH als `bwg`).
@@ -160,35 +160,16 @@ sudo systemctl restart NetworkManager
 iw dev wlan0 get power_save               # expected: Power save: off
 ```
 
-## 4. Repository klonen (Deploy-Key)
+## 4. Repository klonen
 
-Das Repository ist privat (E24). Der Pi bekommt einen eigenen Schlüssel, der
-nur lesen darf:
-
-```sh
-ssh-keygen -t ed25519 -N "" -C "bwgtime deploy key" -f ~/.ssh/bewerbstimer
-cat ~/.ssh/bewerbstimer.pub
-```
-
-Die ausgegebene Zeile auf GitHub eintragen: Repository → Settings → Deploy
-keys → Add deploy key, Titel `bwgtime`, **„Allow write access“ nicht
-anhaken**. Einen alten Deploy-Key einer früheren Karte dort löschen.
+Das Repository ist öffentlich (E24), der Pi braucht keinen Schlüssel:
 
 ```sh
-cat >> ~/.ssh/config <<'EOF'
-Host github-bewerbstimer
-    HostName github.com
-    User git
-    IdentityFile ~/.ssh/bewerbstimer
-    IdentitiesOnly yes
-EOF
-git clone git@github-bewerbstimer:SkyT01/bewerbstimer.git ~/zeitnehmung
+git clone https://github.com/SkyT01/bewerbstimer.git ~/zeitnehmung
 ```
 
-Beim ersten Verbinden fragt SSH nach dem Fingerabdruck von github.com: mit
-den offiziellen Werten vergleichen (GitHub-Doku „GitHub's SSH key
-fingerprints“, ED25519: `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`),
-dann `yes`.
+Hatte eine frühere Karte einen Deploy-Key, diesen auf GitHub löschen
+(Repository → Settings → Deploy keys).
 
 ## 5. Display, Ton, Touch
 
